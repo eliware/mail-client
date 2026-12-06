@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import { eventData } from "../../../src/mail/websocket/frames.mjs";
+import eventData from "../../../src/mail/websocket/frames.mjs";
 
 test("decodes text and binary frame data", () => {
   expect(eventData({ data: "hello" })).toBe("hello");

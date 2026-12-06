@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import { normalizeBaseUrl } from "../../../src/mail/transport/base-url.mjs";
+import normalizeBaseUrl from "../../../src/mail/transport/base-url.mjs";
 
 test("normalizes HTTP and HTTPS base addresses", () => {
   expect(normalizeBaseUrl("http://mail.test/")).toBe("http://mail.test");

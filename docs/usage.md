@@ -27,7 +27,9 @@ EliD sign-in belongs to mail-web. This package does not run OAuth flows and does
 Pass the mail-server base address and a token provider. The client calls the provider for every HTTP request and each new WebSocket connection.
 
 ```js
-import { createMailClient } from "@eliware/mail-client";
+import mailClient from "@eliware/mail-client";
+
+const { createMailClient } = mailClient;
 
 const mail = createMailClient({
   baseUrl: process.env.MAIL_API_URL,

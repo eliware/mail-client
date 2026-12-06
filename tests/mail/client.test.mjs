@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, jest, test } from "@jest/globals";
-import { createMailClient } from "../../src/mail/client.mjs";
+import createMailClient from "../../src/mail/client.mjs";
 
 class FakeSocket {
   static instances = [];

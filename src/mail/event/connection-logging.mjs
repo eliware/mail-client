@@ -5,7 +5,7 @@ function errorName(error) {
   return typeof error?.name === "string" ? error.name : "Error";
 }
 
-export function createEventConnectionLogger(logger = silentLogger) {
+function createEventConnectionLogger(logger = silentLogger) {
   function write(level, message, metadata) {
     try {
       logger[level](message, metadata);
@@ -69,3 +69,5 @@ export function createEventConnectionLogger(logger = silentLogger) {
     },
   };
 }
+
+export default createEventConnectionLogger;

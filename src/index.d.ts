@@ -162,11 +162,18 @@ export interface MailClient {
   connectEvents(options: EventConnectionOptions): EventConnection;
 }
 
-export class MailApiError extends Error {
+declare class MailApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly requestId: string | null;
   readonly payload: unknown;
 }
 
-export function createMailClient(options: MailClientOptions): MailClient;
+declare function createMailClient(options: MailClientOptions): MailClient;
+
+declare const mailClient: {
+  createMailClient: typeof createMailClient;
+  MailApiError: typeof MailApiError;
+};
+
+export default mailClient;

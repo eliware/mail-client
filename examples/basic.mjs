@@ -1,4 +1,6 @@
-import { createMailClient } from "../src/index.mjs";
+import mailClient from "../src/index.mjs";
+
+const { createMailClient } = mailClient;
 
 const mail = createMailClient({
   baseUrl: process.env.MAIL_API_URL ?? "https://mail.example.test",

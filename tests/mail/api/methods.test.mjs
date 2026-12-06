@@ -1,6 +1,6 @@
 import { expect, jest, test } from "@jest/globals";
-import { MailApiError } from "../../../src/mail/api/error.mjs";
-import { createApiMethods } from "../../../src/mail/api/methods.mjs";
+import MailApiError from "../../../src/mail/api/error.mjs";
+import createApiMethods from "../../../src/mail/api/methods.mjs";
 
 test("maps public methods to current mail-server API routes", async () => {
   const request = jest.fn(async (path, options) => ({ path, options }));

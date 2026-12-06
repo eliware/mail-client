@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import { createReadyState } from "../../src/mail/ready-state.mjs";
+import createReadyState from "../../src/mail/ready-state.mjs";
 
 test("settles readiness once with success or failure", async () => {
   const success = createReadyState();

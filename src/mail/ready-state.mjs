@@ -1,4 +1,4 @@
-export function createReadyState() {
+function createReadyState() {
   let settled = false;
   let resolveReady;
   let rejectReady;
@@ -17,3 +17,5 @@ export function createReadyState() {
 
   return { ready, settle };
 }
+
+export default createReadyState;

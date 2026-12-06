@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import { MailApiError } from "../../../src/mail/api/error.mjs";
+import MailApiError from "../../../src/mail/api/error.mjs";
 
 test("preserves API error details", () => {
   const error = new MailApiError(403, {

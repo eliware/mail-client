@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import { createEventProcessor } from "../../../src/mail/event/processor.mjs";
+import createEventProcessor from "../../../src/mail/event/processor.mjs";
 
 function createProcessor(overrides = {}) {
   let cursor = null;

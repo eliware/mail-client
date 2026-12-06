@@ -1,4 +1,4 @@
-export class MailApiError extends Error {
+class MailApiError extends Error {
   constructor(status, payload, headers) {
     const apiError = payload?.error;
     super(apiError?.message ?? `Mail API request failed with HTTP ${status}`);
@@ -9,3 +9,5 @@ export class MailApiError extends Error {
     this.payload = payload;
   }
 }
+
+export default MailApiError;

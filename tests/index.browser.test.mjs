@@ -1,5 +1,7 @@
 import { expect, jest, test } from "@jest/globals";
-import { createMailClient } from "../src/index.browser.mjs";
+import mailClient from "../src/index.browser.mjs";
+
+const { createMailClient } = mailClient;
 
 test("exports a browser entry without a Node logger dependency", async () => {
   const client = createMailClient({

@@ -1,2 +1,4 @@
-export { MailApiError } from "./mail/api/error.mjs";
-export { createMailClient } from "./mail/client.mjs";
+import MailApiError from "./mail/api/error.mjs";
+import createMailClient from "./mail/client.mjs";
+
+export default { createMailClient, MailApiError };

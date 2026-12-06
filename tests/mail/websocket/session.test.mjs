@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import { createWebSocketSession } from "../../../src/mail/websocket/session.mjs";
+import createWebSocketSession from "../../../src/mail/websocket/session.mjs";
 
 class Socket {
   static current;

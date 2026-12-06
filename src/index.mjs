@@ -1,5 +1,6 @@
 import { createLogger } from "@eliware/log";
-import { createMailClient as createClient } from "./mail/client.mjs";
+import createClient from "./mail/client.mjs";
+import MailApiError from "./mail/api/error.mjs";
 
 const defaultLogger = createLogger({
   level: process.env.MAIL_CLIENT_LOG_LEVEL ?? process.env.LOG_LEVEL ?? "info",
@@ -8,8 +9,8 @@ const defaultLogger = createLogger({
   keys: ["token", "access_token", "authorization", "body", "payload", "attachments"],
 });
 
-export function createMailClient(options) {
+function createMailClient(options) {
   return createClient({ ...options, logger: options?.logger ?? defaultLogger });
 }
 
-export { MailApiError } from "./mail/api/error.mjs";
+export default { createMailClient, MailApiError };

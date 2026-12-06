@@ -1,6 +1,6 @@
 {
   "name": "@eliware/mail-client",
-  "version": "15.0.3",
+  "version": "17.0.0",
   "type": "module",
   "description": "Mail client library for the Eliware mail platform.",
   "keywords": [
@@ -44,7 +44,7 @@
     "@eliware/log": "^15.0.1"
   },
   "devDependencies": {
-    "@eliware/test": "^15.0.1",
+    "@eliware/test": "^17.0.0",
     "typescript": "^7.0.2"
   },
   "jest": {
@@ -94,7 +94,7 @@
     "url": "https://github.com/eliware/mail-client/issues"
   },
   "eliware": {
-    "id": "E-1361",
+    "id": "E-1051",
     "apply": [
       "general",
       "library",

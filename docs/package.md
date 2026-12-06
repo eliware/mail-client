@@ -10,7 +10,7 @@ npm install @eliware/mail-client
 
 The package supports Node.js 26 or later. Browser applications use Fetch, Headers, AbortSignal, URL, and WebSocket APIs. Use a bundler that honors the package `browser` export condition to select the browser entry.
 
-The package root exports `createMailClient` and `MailApiError`. It includes TypeScript declarations at `src/index.d.ts`. Node.js uses `src/index.mjs`. Browser builds use `src/index.browser.mjs` and a silent logger by default.
+The package root provides `createMailClient` and `MailApiError` through its default export. It includes TypeScript declarations at `src/index.d.ts`. Node.js uses `src/index.mjs`. Browser builds use `src/index.browser.mjs` and a silent logger by default.
 
 The Node.js entry uses `@eliware/log` as a runtime dependency. The browser entry does not import the Node.js logger. Both entries expose the same client API.
 

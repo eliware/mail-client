@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { createMailClient } from "../src/index.browser.mjs";
+import mailClient from "../src/index.browser.mjs";
+
+const { createMailClient } = mailClient;
 
 class SmokeSocket {
   static current;

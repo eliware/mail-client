@@ -1,6 +1,6 @@
-import { isValidCursor } from "./cursor.mjs";
+import isValidCursor from "./cursor.mjs";
 
-export function validateEventOptions({
+function validateEventOptions({
   getAccessToken,
   WebSocketImpl,
   onEvent,
@@ -45,3 +45,5 @@ export function validateEventOptions({
     throw new TypeError("after and consumerId cannot be used together");
   }
 }
+
+export default validateEventOptions;

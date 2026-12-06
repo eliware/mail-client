@@ -1,5 +1,7 @@
 import { expect, jest, test } from "@jest/globals";
-import { createMailClient, MailApiError } from "../src/index.mjs";
+import mailClient from "../src/index.mjs";
+
+const { createMailClient, MailApiError } = mailClient;
 
 test("exports the public client and error types", async () => {
   const mail = createMailClient({

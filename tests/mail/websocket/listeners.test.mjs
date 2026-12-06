@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import { subscribe } from "../../../src/mail/websocket/listeners.mjs";
+import subscribe from "../../../src/mail/websocket/listeners.mjs";
 
 test("subscribes to browser and Node socket events", () => {
   const handler = jest.fn();

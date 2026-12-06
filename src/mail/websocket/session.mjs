@@ -1,7 +1,7 @@
-import { eventData } from "./frames.mjs";
-import { subscribe } from "./listeners.mjs";
+import eventData from "./frames.mjs";
+import subscribe from "./listeners.mjs";
 
-export function createWebSocketSession({
+function createWebSocketSession({
   url,
   token,
   WebSocketImpl,
@@ -48,3 +48,5 @@ export function createWebSocketSession({
   );
   return socket;
 }
+
+export default createWebSocketSession;

@@ -1,5 +1,5 @@
-import { MailApiError } from "./api/error.mjs";
-import { normalizeBaseUrl } from "./transport/base-url.mjs";
+import MailApiError from "./api/error.mjs";
+import normalizeBaseUrl from "./transport/base-url.mjs";
 
 const defaultTimeoutMs = 15_000;
 const noOperation = () => {};
@@ -23,7 +23,7 @@ async function errorPayload(response) {
   }
 }
 
-export function createTransport({
+function createTransport({
   baseUrl,
   getAccessToken,
   fetchImpl = globalThis.fetch,
@@ -131,3 +131,5 @@ export function createTransport({
 
   return { request, requestJson, baseUrl: apiOrigin };
 }
+
+export default createTransport;

@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import { createTransport } from "../../src/mail/transport.mjs";
+import createTransport from "../../src/mail/transport.mjs";
 
 const logger = { debug: jest.fn(), warn: jest.fn(), error: jest.fn() };
 const goodResponse = () => new Response(JSON.stringify({ data: {}, request_id: "r1" }));

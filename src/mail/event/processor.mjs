@@ -1,6 +1,6 @@
-import { isValidCursor } from "../websocket/cursor.mjs";
+import isValidCursor from "../websocket/cursor.mjs";
 
-export function createEventProcessor({
+function createEventProcessor({
   getCursor,
   setCursor,
   consumerId,
@@ -25,3 +25,5 @@ export function createEventProcessor({
     logs.eventCompleted(event?.event_type, eventCursor, consumerId !== undefined);
   };
 }
+
+export default createEventProcessor;

@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import { validateEventOptions } from "../../../src/mail/websocket/options.mjs";
+import validateEventOptions from "../../../src/mail/websocket/options.mjs";
 
 const valid = {
   getAccessToken: () => "x",

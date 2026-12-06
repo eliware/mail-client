@@ -1,6 +1,6 @@
 # API reference
 
-The package root exports `createMailClient` and `MailApiError`. The TypeScript declarations live in the package and describe these exports.
+The package root provides `createMailClient` and `MailApiError` through its default export. The TypeScript declarations describe these properties.
 
 ## Create a client
 

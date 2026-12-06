@@ -1,11 +1,11 @@
-import { createWebSocketSession } from "../websocket/session.mjs";
-import { socketUrl } from "../websocket/address.mjs";
-import { validateEventOptions } from "../websocket/options.mjs";
-import { createEventConnectionLogger } from "./connection-logging.mjs";
-import { createEventProcessor } from "./processor.mjs";
-import { createReadyState } from "../ready-state.mjs";
+import createWebSocketSession from "../websocket/session.mjs";
+import socketUrl from "../websocket/address.mjs";
+import validateEventOptions from "../websocket/options.mjs";
+import createEventConnectionLogger from "./connection-logging.mjs";
+import createEventProcessor from "./processor.mjs";
+import createReadyState from "../ready-state.mjs";
 
-export function createEventConnection({
+export default function createEventConnection({
   baseUrl,
   getAccessToken,
   acknowledgeEvent,

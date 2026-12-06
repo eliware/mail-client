@@ -1,7 +1,7 @@
-version: "15.0"
+version: "17.0"
 description: Requirements for the shared Eliware mail API client library.
 directives:
-  - id: E-1361.0
+  - id: E-1051.0
     dos:
       - Provide HTTP API and WebSocket clients for Node.js and browser applications.
       - Publish the native ESM package as `@eliware/mail-client` with TypeScript declarations.
@@ -14,7 +14,7 @@ directives:
       - Do not depend on `@eliware/elid-client` or run OAuth flows.
       - Do not rewrite mail-cli, mail-discord, or mail-web in this repository.
 
-  - id: E-1361.1
+  - id: E-1051.1
     dos:
       - Support mail-server routes for reads, searches, updates, sends, deletes, and send actions.
       - Save and find inbound and sent Discord links through authenticated mail-server routes.
@@ -28,7 +28,7 @@ directives:
       - Do not reshape API response bodies without documenting the change.
       - Do not retry a send without a stable idempotency key.
 
-  - id: E-1361.2
+  - id: E-1051.2
     dos:
       - Use separate static API keys for mail-discord and mail-web server deployments.
       - Allow separate long-lived API keys for every mail-cli installation.
@@ -48,7 +48,7 @@ directives:
       - Do not add multi-user access rules or per-user mailbox scopes.
       - Do not store browser tokens in durable browser storage.
 
-  - id: E-1361.3
+  - id: E-1051.3
     dos:
       - Authenticate WebSocket sessions after the browser opens each connection.
       - Send `{"type":"authenticate","token":"..."}` as the first WebSocket message.
@@ -67,7 +67,7 @@ directives:
       - Do not mark a WebSocket session authenticated before the server accepts its first message.
       - Do not use event notifications as complete message data.
 
-  - id: E-1361.4
+  - id: E-1051.4
     dos:
       - Use `@eliware/log` directly for timestamped JSON logs in the Node.js package entry.
       - Set the default log level through `MAIL_CLIENT_LOG_LEVEL` or `LOG_LEVEL`.

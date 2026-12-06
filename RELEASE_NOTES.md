@@ -1,5 +1,15 @@
 # Release Notes
 
+## 17.0.0 — 2026-12-06
+
+### Changed
+
+- Set the package version to 17.0.0 and update the directives version.
+- Use one default export in each JavaScript source module.
+- Expose the package client and error class through the default export.
+- Update package usage examples and TypeScript declarations for the default export.
+- Update dependencies and refresh the lockfile.
+
 ## 15.0.3 — 2026-10-30
 
 ### Added

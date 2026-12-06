@@ -1,4 +1,4 @@
-export function normalizeBaseUrl(value) {
+function normalizeBaseUrl(value) {
   let url;
   try {
     url = new URL(value);
@@ -11,3 +11,5 @@ export function normalizeBaseUrl(value) {
   }
   return url.origin;
 }
+
+export default normalizeBaseUrl;

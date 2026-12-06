@@ -36,7 +36,7 @@ function validateDiscordIds(channelId, messageId) {
   }
 }
 
-export function createApiMethods({ request, requestJson }) {
+function createApiMethods({ request, requestJson }) {
   const json = (method, path, body) =>
     requestJson(path, { method, ...(body === undefined ? {} : { body }) });
   const messages = {
@@ -143,3 +143,5 @@ export function createApiMethods({ request, requestJson }) {
     events,
   };
 }
+
+export default createApiMethods;

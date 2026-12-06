@@ -1,8 +1,8 @@
-import { createApiMethods } from "./api/methods.mjs";
-import { createEventConnection } from "./event/connection.mjs";
-import { createTransport } from "./transport.mjs";
+import createApiMethods from "./api/methods.mjs";
+import createEventConnection from "./event/connection.mjs";
+import createTransport from "./transport.mjs";
 
-export function createMailClient(options = {}) {
+function createMailClient(options = {}) {
   const transport = createTransport(options);
   const api = createApiMethods(transport);
   return {
@@ -20,3 +20,5 @@ export function createMailClient(options = {}) {
     },
   };
 }
+
+export default createMailClient;

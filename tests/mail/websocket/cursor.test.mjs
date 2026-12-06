@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import { isValidCursor } from "../../../src/mail/websocket/cursor.mjs";
+import isValidCursor from "../../../src/mail/websocket/cursor.mjs";
 
 test("accepts decimal Snowflake cursors in range", () => {
   expect(isValidCursor("0")).toBe(true);
