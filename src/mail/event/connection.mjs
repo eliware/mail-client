@@ -6,7 +6,7 @@ import createEventProcessor from "./processor.mjs";
 import createReadyState from "../ready-state.mjs";
 import createEventConnectionState from "./connection/state.mjs";
 import createReconnectScheduler from "./reconnect-scheduler.mjs";
-
+import createTokenRequest from "./token-request.mjs";
 export default function createEventConnection({
   baseUrl,
   getAccessToken,
@@ -36,13 +36,14 @@ export default function createEventConnection({
     maxReconnectDelayMs,
     after,
   });
-  let cursor = after ?? null;
-  let socket;
-  let stopped = false;
-  let authenticated = false;
+  let cursor = after ?? null,
+    socket;
+  let stopped = false,
+    authenticated = false;
   let processing = Promise.resolve();
   const { ready, settle: settleReady } = createReadyState();
   const lifecycle = createEventConnectionState({ onState, onError, settleReady });
+  const tokenRequest = createTokenRequest(getAccessToken);
   const processEvent = createEventProcessor({
     getCursor: () => cursor,
     setCursor: (value) => {
@@ -60,13 +61,12 @@ export default function createEventConnection({
     logs.started(cursor);
     let token;
     try {
-      token = await getAccessToken();
+      token = await tokenRequest.read();
     } catch (error) {
       if (stopped) return;
       logs.tokenProviderFailed(error);
-      if (!reconnect.schedule(1006, error)) {
-        lifecycle.fail(error);
-      } else lifecycle.report(error);
+      if (!reconnect.schedule(1006, error)) lifecycle.fail(error);
+      else lifecycle.report(error);
       return;
     }
     if (stopped) return;
@@ -118,7 +118,6 @@ export default function createEventConnection({
       lifecycle.fail(error);
     }
   }
-
   const reconnect = createReconnectScheduler({
     enabled: autoReconnect,
     retryDelayMs,
@@ -140,6 +139,7 @@ export default function createEventConnection({
     },
     close() {
       stopped = true;
+      tokenRequest.cancel();
       reconnect.cancel();
       lifecycle.transition("closed");
       logs.clientClosed(cursor);

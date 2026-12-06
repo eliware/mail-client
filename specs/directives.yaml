@@ -52,6 +52,7 @@ directives:
     dos:
       - Authenticate WebSocket sessions after the browser opens each connection.
       - Send `{"type":"authenticate","token":"..."}` as the first WebSocket message.
+      - Require server authentication and event messages to use JSON text frames.
       - Wait for `{"type":"authenticated"}` before delivering events to callers.
       - Support different mail-server and mail-web domains without tokens in WebSocket URLs.
       - Reconnect safely and continue events from the last acknowledged cursor.

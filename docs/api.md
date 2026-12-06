@@ -17,7 +17,7 @@ Call `createMailClient(options)` to create an HTTP and WebSocket client.
 
 Use an HTTP or HTTPS base address without a path, query, fragment, user name, or password. The client resolves request paths on that address. A leading `//` becomes one root slash. Absolute URLs must use the configured address.
 
-The token provider runs before each HTTP request and each new WebSocket connection. It must return a non-empty string. The client does not inspect token claims or refresh tokens by itself.
+The token provider runs before each HTTP request and each new WebSocket connection. It must return a non-empty string. For WebSocket connections, the client passes an `AbortSignal` to the provider and aborts it when the connection closes. The client does not inspect token claims or refresh tokens by itself.
 
 The client combines the request timeout with a caller-provided `AbortSignal`. When one signal aborts, Fetch receives the combined signal. The client does not retry failed requests.
 
@@ -154,6 +154,8 @@ The client waits for this server frame before it delivers events:
 ```json
 { "type": "authenticated" }
 ```
+
+The server must send authentication and event messages as JSON text frames. The client rejects binary frames.
 
 | Option                | Default       | Description                                                                    |
 | --------------------- | ------------- | ------------------------------------------------------------------------------ |

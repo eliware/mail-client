@@ -19,7 +19,7 @@ export interface WebSocketFactory {
 
 export interface MailClientOptions {
   baseUrl: string;
-  getAccessToken: () => string | Promise<string>;
+  getAccessToken: (options?: { signal: AbortSignal }) => string | Promise<string>;
   fetchImpl?: typeof fetch;
   WebSocketImpl?: WebSocketFactory;
   timeoutMs?: number;

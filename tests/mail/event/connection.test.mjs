@@ -33,10 +33,11 @@ test("rejects malformed cursors and reports authentication failures", async () =
     }),
   ).toThrow("after must be a decimal Snowflake cursor");
   const { connection, socket } = await connect();
+  expect(connection.state).toBe("connecting");
+  socket.emit("error", new Error("socket failed"));
   const ready = expect(connection.ready).rejects.toThrow("authentication closed with code 1008");
   socket.emit("close", { code: 1008 });
   await ready;
-  connection.close();
 });
 
 test("reconnects with the last acknowledged cursor and stops when closed", async () => {
@@ -178,7 +179,7 @@ test("reports token provider failures", async () => {
     onError,
     retryDelayMs: 10,
   });
-  await Promise.resolve();
+  for (let index = 0; index < 10; index += 1) await Promise.resolve();
   expect(onError).toHaveBeenCalled();
   await jest.advanceTimersByTimeAsync(10);
   expect(getAccessToken).toHaveBeenCalledTimes(2);
@@ -259,27 +260,27 @@ test("does not open or reconnect when closed during token retrieval", async () =
   resolving.close();
   resolveToken("test-value");
   await resolveReady;
-
-  let rejectToken;
-  const rejectedToken = new Promise((_, reject) => {
-    rejectToken = reject;
-  });
-  const rejected = createEventConnection({
-    baseUrl: "https://mail.test",
-    getAccessToken: () => rejectedToken,
-    WebSocketImpl: FakeSocket,
-    onEvent: jest.fn(),
-    onError,
-  });
-  const rejectReady = expect(rejected.ready).rejects.toThrow("closed by the client");
-  rejected.close();
-  rejectToken(new Error("token provider failed"));
-  await rejectReady;
-  await Promise.resolve();
-  await jest.advanceTimersByTimeAsync(100);
-
   expect(FakeSocket.instances).toHaveLength(0);
   expect(onError).not.toHaveBeenCalled();
+
+  let retryConnection;
+  let attempts = 0;
+  const retrying = await connect({
+    autoReconnect: true,
+    retryDelayMs: 10,
+    getAccessToken: () => {
+      attempts += 1;
+      if (attempts === 1) return "test-value";
+      retryConnection.close();
+      throw new Error("provider closed the connection");
+    },
+  });
+  retryConnection = retrying.connection;
+  const closedReady = expect(retryConnection.ready).rejects.toThrow("closed by the client");
+  retrying.socket.emit("close", { code: 1006 });
+  await jest.advanceTimersByTimeAsync(10);
+  await closedReady;
+  expect(attempts).toBe(2);
 });
 
 test("ignores a reconnect callback after the connection closes", async () => {
