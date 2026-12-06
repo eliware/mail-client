@@ -20,7 +20,6 @@ function itemPath(collection, id, suffix = "") {
 }
 
 const maxDiscordSnowflake = 18_446_744_073_709_551_615n;
-
 function validateDiscordIds(channelId, messageId) {
   for (const [name, value] of [
     ["discordChannelId", channelId],
@@ -47,9 +46,11 @@ function createApiMethods({ request, requestJson }) {
     thread: (id) => requestJson(itemPath("messages", id, "/thread")),
     update: (id, changes) => json("PATCH", itemPath("messages", id), changes),
     delete: (id) => json("DELETE", itemPath("messages", id)),
-    saveDiscordLink: (id, { discordChannelId, discordMessageId } = {}) => {
+    saveDiscordLink: (id, link = {}) => {
+      const path = itemPath("messages", id, "/discord-links"),
+        { discordChannelId, discordMessageId } = link ?? {};
       validateDiscordIds(discordChannelId, discordMessageId);
-      return json("PUT", itemPath("messages", id, "/discord-links"), {
+      return json("PUT", path, {
         discord_channel_id: discordChannelId,
         discord_message_id: discordMessageId,
       });
@@ -74,9 +75,11 @@ function createApiMethods({ request, requestJson }) {
         confirm_duplicate_risk: true,
       });
     },
-    saveDiscordLink: (id, { discordChannelId, discordMessageId } = {}) => {
+    saveDiscordLink: (id, link = {}) => {
+      const path = itemPath("sent", id, "/discord-links"),
+        { discordChannelId, discordMessageId } = link ?? {};
       validateDiscordIds(discordChannelId, discordMessageId);
-      return json("PUT", itemPath("sent", id, "/discord-links"), {
+      return json("PUT", path, {
         discord_channel_id: discordChannelId,
         discord_message_id: discordMessageId,
       });

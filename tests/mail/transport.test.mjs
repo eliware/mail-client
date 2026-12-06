@@ -50,7 +50,7 @@ test("sends bearer JSON requests with timeout and caller cancellation", async ()
   expect(logger.debug).toHaveBeenCalled();
 });
 
-test("resolves leading double-slash paths on the configured API origin", async () => {
+test("resolves paths with multiple leading slashes on the configured API origin", async () => {
   const fetchImpl = jest.fn(async () => goodResponse());
   const transport = createTransport({
     baseUrl: "https://mail.test",
@@ -59,8 +59,12 @@ test("resolves leading double-slash paths on the configured API origin", async (
   });
 
   await transport.request("//api/status");
+  await transport.request("///api/status");
+  await transport.request("////api/status");
 
   expect(fetchImpl.mock.calls[0][0].href).toBe("https://mail.test/api/status");
+  expect(fetchImpl.mock.calls[1][0].href).toBe("https://mail.test/api/status");
+  expect(fetchImpl.mock.calls[2][0].href).toBe("https://mail.test/api/status");
 });
 
 test("serializes plain objects and preserves native Fetch body types", async () => {
