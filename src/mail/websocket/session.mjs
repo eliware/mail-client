@@ -17,7 +17,12 @@ function createWebSocketSession({
   });
   subscribe(socket, "message", (value, isBinary = false) => {
     const data = value?.data;
-    if (isBinary || (typeof Blob !== "undefined" && data instanceof Blob)) {
+    if (
+      isBinary ||
+      (typeof Blob !== "undefined" && data instanceof Blob) ||
+      data instanceof ArrayBuffer ||
+      ArrayBuffer.isView(data)
+    ) {
       onError(new TypeError("WebSocket frames must use JSON text"));
       socket.close(1002, "JSON text required");
       return;
