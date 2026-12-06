@@ -152,6 +152,38 @@ test("reports API, network, and token failures without secrets", async () => {
   );
 });
 
+test("aborts token retrieval when the caller cancels or the request times out", async () => {
+  const fetchImpl = jest.fn(async () => goodResponse());
+  const controller = new AbortController();
+  let callerSignal;
+  const callerCanceled = createTransport({
+    baseUrl: "https://mail.test",
+    getAccessToken: ({ signal }) => {
+      callerSignal = signal;
+      return new Promise(() => {});
+    },
+    fetchImpl,
+  });
+  const pending = callerCanceled.request("/api/status", { signal: controller.signal });
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  expect(callerSignal.aborted).toBe(true);
+
+  let timeoutSignal;
+  const timedOut = createTransport({
+    baseUrl: "https://mail.test",
+    getAccessToken: ({ signal }) => {
+      timeoutSignal = signal;
+      return new Promise(() => {});
+    },
+    fetchImpl,
+    timeoutMs: 5,
+  });
+  await expect(timedOut.request("/api/status")).rejects.toMatchObject({ name: "TimeoutError" });
+  expect(timeoutSignal.aborted).toBe(true);
+  expect(fetchImpl).not.toHaveBeenCalled();
+});
+
 test("returns a safe fallback when an error response cannot be read", async () => {
   const fetchImpl = jest.fn(async () => ({
     ok: false,

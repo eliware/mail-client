@@ -19,7 +19,7 @@ Use an HTTP or HTTPS base address without a path, query, fragment, user name, or
 
 The token provider runs before each HTTP request and each new WebSocket connection. It must return a non-empty string. For WebSocket connections, the client passes an `AbortSignal` to the provider and aborts it when the connection closes. The client does not inspect token claims or refresh tokens by itself.
 
-The client combines the request timeout with a caller-provided `AbortSignal`. When one signal aborts, Fetch receives the combined signal. The client does not retry failed requests.
+The client combines the request timeout with a caller-provided `AbortSignal`. It passes the combined signal to the token provider and Fetch. This stops token retrieval when the request times out or the caller aborts. The client does not retry failed requests.
 
 ## HTTP request methods
 

@@ -1,5 +1,6 @@
 import MailApiError from "./api/error.mjs";
 import normalizeBaseUrl from "./transport/base-url.mjs";
+import createTokenRequest from "./event/token-request.mjs";
 
 const defaultTimeoutMs = 15_000;
 const noOperation = () => {};
@@ -57,9 +58,13 @@ function createTransport({
     const method = String(options.method ?? "GET").toUpperCase();
     const startedAt = Date.now();
     logger.debug("Mail API request started", { method });
+    const timeoutSignal = AbortSignal.timeout(timeoutMs);
+    const signal = options.signal
+      ? AbortSignal.any([options.signal, timeoutSignal])
+      : timeoutSignal;
     let token;
     try {
-      token = await getAccessToken();
+      token = await createTokenRequest(getAccessToken, signal).read();
     } catch (error) {
       logger.error("Mail API access token provider failed", {
         method,
@@ -86,10 +91,6 @@ function createTransport({
       headers.set("content-type", "application/json");
     }
 
-    const timeoutSignal = AbortSignal.timeout(timeoutMs);
-    const signal = options.signal
-      ? AbortSignal.any([options.signal, timeoutSignal])
-      : timeoutSignal;
     let response;
     try {
       response = await fetchImpl(url, { ...options, method, headers, body: requestBody, signal });

@@ -236,7 +236,7 @@ test("reports token provider failures", async () => {
 test("allows close before readiness when callers ignore the ready promise", () => {
   const connection = createEventConnection({
     baseUrl: "https://mail.test",
-    getAccessToken: () => new Promise(() => {}),
+    getAccessToken: () => "test-value",
     WebSocketImpl: FakeSocket,
     onEvent: jest.fn(),
   });
