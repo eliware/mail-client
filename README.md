@@ -27,7 +27,7 @@ Call the mail-server API from Node.js and browser applications. Receive WebSocke
 
 ## Requirements
 
-Use Node.js 26 or later. Browser applications require Fetch, Headers, AbortSignal, and URL APIs.
+Use Node.js 26 or later. Browser applications require Fetch, Headers, AbortSignal, URL, and WebSocket APIs.
 
 ## Setup
 

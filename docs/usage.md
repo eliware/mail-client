@@ -1,10 +1,10 @@
 # Usage guide
 
-Use `@eliware/mail-client` to call the mail-server HTTP API and receive mail events through WebSocket. The library works in Node.js 26 or later and current browsers.
+Use `@eliware/mail-client` to call the mail-server HTTP API and receive mail events through WebSocket. The library works in Node.js 26 or later and in browsers that provide the required web APIs.
 
 ## Install the package
 
-After the npm release, install the package in the application that calls mail-server:
+Install the package in the application that calls mail-server:
 
 ```sh
 npm install @eliware/mail-client
@@ -175,3 +175,5 @@ npm run typecheck
 npm run smoke
 npm run pack
 ```
+
+The smoke check starts a local HTTP server and a fake WebSocket. It checks the browser entry without a live mail-server or credentials.
