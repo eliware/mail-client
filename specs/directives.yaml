@@ -56,6 +56,8 @@ directives:
       - Support different mail-server and mail-web domains without tokens in WebSocket URLs.
       - Reconnect safely and continue events from the last acknowledged cursor.
       - Retry WebSocket setup after token provider failures when automatic reconnect is enabled.
+      - Expose connection states so hosts can monitor authentication, retries, and terminal
+        failures.
       - Let stable consumer IDs acknowledge processed event cursors through the HTTP API.
       - Send a stable consumer ID as `consumer_id` when opening a durable WebSocket connection.
       - Use the server-stored consumer cursor for durable WebSocket event replay.
@@ -69,7 +71,7 @@ directives:
 
   - id: E-1051.4
     dos:
-      - Use `@eliware/log` directly for timestamped JSON logs in the Node.js package entry.
+      - Use `@eliware/common/log` for timestamped JSON logs in the Node.js package entry.
       - Set the default log level through `MAIL_CLIENT_LOG_LEVEL` or `LOG_LEVEL`.
       - Accept an injected logger with `debug`, `warn`, and `error` methods for HTTP and WebSocket
         events.

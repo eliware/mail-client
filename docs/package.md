@@ -12,7 +12,7 @@ The package supports Node.js 26 or later. Browser applications use Fetch, Header
 
 The package root provides `createMailClient` and `MailApiError` through its default export. It includes TypeScript declarations at `src/index.d.ts`. Node.js uses `src/index.mjs`. Browser builds use `src/index.browser.mjs` and a silent logger by default.
 
-The Node.js entry uses `@eliware/log` as a runtime dependency. The browser entry does not import the Node.js logger. Both entries expose the same client API.
+The Node.js entry uses `@eliware/common/log` from the `@eliware/common` runtime dependency. The browser entry does not import the Node.js logger. Both entries expose the same client API.
 
 ## Environment values
 

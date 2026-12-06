@@ -1,4 +1,4 @@
-import { createLogger } from "@eliware/log";
+import { createLogger } from "@eliware/common/log";
 import createClient from "./mail/client.mjs";
 import MailApiError from "./mail/api/error.mjs";
 

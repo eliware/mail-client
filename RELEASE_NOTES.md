@@ -9,6 +9,8 @@
 - Expose the package client and error class through the default export.
 - Update package usage examples and TypeScript declarations for the default export.
 - Update dependencies and refresh the lockfile.
+- Use the shared logger from `@eliware/common/log`.
+- Expose event connection lifecycle states for consumer readiness.
 
 ## 15.0.3 — 2026-10-30
 

@@ -6,6 +6,7 @@ const valid = {
   WebSocketImpl: class {},
   onEvent: () => {},
   onError: () => {},
+  onState: () => {},
   retryDelayMs: 1,
   maxReconnectDelayMs: 2,
 };
@@ -28,6 +29,7 @@ test("rejects invalid required callbacks and constructors", () => {
   expect(() => validateEventOptions({ ...valid, WebSocketImpl: null })).toThrow();
   expect(() => validateEventOptions({ ...valid, onEvent: null })).toThrow();
   expect(() => validateEventOptions({ ...valid, onError: null })).toThrow();
+  expect(() => validateEventOptions({ ...valid, onState: null })).toThrow();
 });
 
 test("rejects logger objects without all required methods", () => {

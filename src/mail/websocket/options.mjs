@@ -5,6 +5,7 @@ function validateEventOptions({
   WebSocketImpl,
   onEvent,
   onError,
+  onState,
   consumerId,
   acknowledgeEvent,
   logger,
@@ -18,6 +19,7 @@ function validateEventOptions({
     throw new TypeError("WebSocketImpl must be a constructor");
   if (typeof onEvent !== "function") throw new TypeError("onEvent must be a function");
   if (typeof onError !== "function") throw new TypeError("onError must be a function");
+  if (typeof onState !== "function") throw new TypeError("onState must be a function");
   if (
     logger !== undefined &&
     (typeof logger?.debug !== "function" ||

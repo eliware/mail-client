@@ -39,6 +39,7 @@ export interface EventConnectionOptions {
   consumerId?: string;
   onEvent(event: MailEvent): void | Promise<void>;
   onError?(error: Error): void;
+  onState?(change: EventConnectionStateChange): void;
   autoReconnect?: boolean;
   retryDelayMs?: number;
   maxReconnectDelayMs?: number;
@@ -46,7 +47,20 @@ export interface EventConnectionOptions {
   logger?: MailLogger;
 }
 
+export type EventConnectionState =
+  "connecting" | "authenticated" | "reconnecting" | "closed" | "failed";
+
+export interface EventConnectionStateChange {
+  state: EventConnectionState;
+  previousState: EventConnectionState;
+  closeCode?: number;
+  retryDelayMs?: number;
+  attempt?: number;
+  error?: Error;
+}
+
 export interface EventConnection {
+  readonly state: EventConnectionState;
   readonly ready: Promise<void>;
   readonly cursor: string | null;
   close(): void;

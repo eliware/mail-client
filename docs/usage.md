@@ -112,12 +112,13 @@ const events = browserMail.connectEvents({
     }
   },
   onError: (error) => logger.error("Mail event connection failed", { error }),
+  onState: ({ state }) => updateConnectionStatus(state),
 });
 
 await events.ready;
 ```
 
-The server sends `{"type":"authenticated"}` before it sends events. The client resolves `ready` after it receives that frame. If a retryable failure occurs first, `ready` stays pending until authentication succeeds or retries stop.
+The server sends `{"type":"authenticated"}` before it sends events. The client resolves `ready` after it receives that frame. If a retryable failure occurs first, `ready` stays pending until authentication succeeds or retries stop. Read `events.state` or use `onState` to monitor later disconnects and recovery after the first authentication.
 
 Events are notification signals. They can repeat and do not include complete message bodies or attachment bytes. Read current message data through the HTTP API. Make event handlers safe to run more than once.
 
@@ -139,7 +140,7 @@ Do not set `after` when you set `consumerId`. The server uses the durable consum
 
 Without `consumerId`, the client tracks the cursor in memory only. The client includes its current cursor when it reconnects. Store progress with `consumerId` when an application must continue after a new process starts.
 
-The client reconnects after unexpected socket closure or a token-provider failure by default. Set `autoReconnect` to `false` to disable reconnects. Call `events.close()` to stop the connection and its reconnect timer.
+The client reconnects after unexpected socket closure or a token-provider failure by default. It reports `connecting`, `authenticated`, `reconnecting`, `closed`, and `failed` states. Set `autoReconnect` to `false` to disable reconnects. Call `events.close()` to stop the connection and its reconnect timer.
 
 ## Report errors
 
@@ -151,7 +152,7 @@ Use `onError` for WebSocket, event-handler, and event-acknowledgement failures. 
 
 ## Configure logging
 
-The Node.js entry uses timestamped JSON logs through `@eliware/log` by default. Set `MAIL_CLIENT_LOG_LEVEL=debug` or `LOG_LEVEL=debug` to enable debug records. Pass a logger with `debug`, `warn`, and `error` methods to use the host logger.
+The Node.js entry uses timestamped JSON logs through `@eliware/common/log` by default. Set `MAIL_CLIENT_LOG_LEVEL=debug` or `LOG_LEVEL=debug` to enable debug records. Pass a logger with `debug`, `warn`, and `error` methods to use the host logger.
 
 ```js
 const mail = createMailClient({

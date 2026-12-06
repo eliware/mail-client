@@ -6,14 +6,14 @@ The package root provides `createMailClient` and `MailApiError` through its defa
 
 Call `createMailClient(options)` to create an HTTP and WebSocket client.
 
-| Option           | Required | Default                                  | Description                                    |
-| ---------------- | -------- | ---------------------------------------- | ---------------------------------------------- |
-| `baseUrl`        | Yes      | None                                     | HTTP or HTTPS base address for mail-server.    |
-| `getAccessToken` | Yes      | None                                     | Returns a bearer token as a string or promise. |
-| `fetchImpl`      | No       | `globalThis.fetch`                       | Supplies the Fetch function for HTTP requests. |
-| `WebSocketImpl`  | No       | `globalThis.WebSocket`                   | Supplies the WebSocket constructor.            |
-| `timeoutMs`      | No       | `15000`                                  | Sets the timeout for each HTTP request.        |
-| `logger`         | No       | Node.js: `@eliware/log`, browser: silent | Supplies `debug`, `warn`, and `error` methods. |
+| Option           | Required | Default                                         | Description                                    |
+| ---------------- | -------- | ----------------------------------------------- | ---------------------------------------------- |
+| `baseUrl`        | Yes      | None                                            | HTTP or HTTPS base address for mail-server.    |
+| `getAccessToken` | Yes      | None                                            | Returns a bearer token as a string or promise. |
+| `fetchImpl`      | No       | `globalThis.fetch`                              | Supplies the Fetch function for HTTP requests. |
+| `WebSocketImpl`  | No       | `globalThis.WebSocket`                          | Supplies the WebSocket constructor.            |
+| `timeoutMs`      | No       | `15000`                                         | Sets the timeout for each HTTP request.        |
+| `logger`         | No       | Node.js: `@eliware/common/log`, browser: silent | Supplies `debug`, `warn`, and `error` methods. |
 
 Use an HTTP or HTTPS base address without a path, query, fragment, user name, or password. The client resolves request paths on that address. A leading `//` becomes one root slash. Absolute URLs must use the configured address.
 
@@ -159,6 +159,7 @@ The client waits for this server frame before it delivers events:
 | --------------------- | ------------- | ------------------------------------------------------------------------------ |
 | `onEvent(event)`      | Required      | Processes one JSON event. A returned promise delays cursor acknowledgement.    |
 | `onError(error)`      | No operation  | Receives socket, handler, and acknowledgement errors.                          |
+| `onState(change)`     | No operation  | Receives connection lifecycle state changes.                                   |
 | `logger`              | Client logger | Overrides the logger for this event connection.                                |
 | `after`               | Live edge     | Starts event replay after a decimal cursor.                                    |
 | `consumerId`          | None          | Sends `consumer_id` to the server and enables durable cursor acknowledgements. |
@@ -167,7 +168,9 @@ The client waits for this server frame before it delivers events:
 | `maxReconnectDelayMs` | `30000`       | Sets the longest reconnect wait interval.                                      |
 | `WebSocketImpl`       | Client option | Overrides the WebSocket constructor for this connection.                       |
 
-The connection object exposes `ready`, `cursor`, and `close()`. The `ready` promise resolves after the first authentication acknowledgement. When `autoReconnect` is enabled, retryable token-provider failures and socket closures keep `ready` pending while the client retries. The promise rejects when retries stop before authentication, the token value is invalid, socket construction fails, or the caller closes the connection.
+The connection object exposes `state`, `ready`, `cursor`, and `close()`. Its state is `connecting`, `authenticated`, `reconnecting`, `closed`, or `failed`. The optional `onState` callback receives each state change with its prior state and retry details when available. Callback errors do not stop the connection.
+
+The `ready` promise resolves after the first authentication acknowledgement. When `autoReconnect` is enabled, retryable token-provider failures and socket closures keep `ready` pending while the client retries. After the first authentication, use `state` or `onState` to observe later disconnects and recovery. The promise rejects when retries stop before authentication, the token value is invalid, socket construction fails, or the caller closes the connection.
 
 The server accepts cursors from `0` through the maximum Snowflake ID. It requires decimal strings without leading zeroes, except for `0` itself.
 
@@ -181,6 +184,6 @@ The event has `event_id`, `cursor`, `event_type`, `occurred_at`, and `payload` f
 
 ## Runtime logging
 
-The Node.js entry uses timestamped JSON logs through `@eliware/log` by default. Set `MAIL_CLIENT_LOG_LEVEL` or `LOG_LEVEL` to `debug` to enable debug records. The browser entry has no Node-only logging import and uses a silent logger by default. Supply an object with `debug`, `warn`, and `error` methods to inject a logger.
+The Node.js entry uses timestamped JSON logs through `@eliware/common/log` by default. Set `MAIL_CLIENT_LOG_LEVEL` or `LOG_LEVEL` to `debug` to enable debug records. The browser entry has no Node-only logging import and uses a silent logger by default. Supply an object with `debug`, `warn`, and `error` methods to inject a logger.
 
 The client logs HTTP methods, response statuses, durations, error names, request IDs, and WebSocket lifecycle details. It does not log bearer tokens, message bodies, attachment bytes, event payloads, or full request addresses. Pass `logger` in event connection options to override the client logger for a WebSocket connection.

@@ -1,9 +1,11 @@
 import createWebSocketSession from "../websocket/session.mjs";
 import socketUrl from "../websocket/address.mjs";
 import validateEventOptions from "../websocket/options.mjs";
-import createEventConnectionLogger from "./connection-logging.mjs";
+import createEventConnectionLogger from "./connection/logging.mjs";
 import createEventProcessor from "./processor.mjs";
 import createReadyState from "../ready-state.mjs";
+import createEventConnectionState from "./connection/state.mjs";
+import createReconnectScheduler from "./reconnect-scheduler.mjs";
 
 export default function createEventConnection({
   baseUrl,
@@ -14,6 +16,7 @@ export default function createEventConnection({
   consumerId,
   onEvent,
   onError = () => {},
+  onState = () => {},
   autoReconnect = true,
   retryDelayMs = 500,
   maxReconnectDelayMs = 30_000,
@@ -25,6 +28,7 @@ export default function createEventConnection({
     WebSocketImpl,
     onEvent,
     onError,
+    onState,
     consumerId,
     acknowledgeEvent,
     logger,
@@ -34,29 +38,11 @@ export default function createEventConnection({
   });
   let cursor = after ?? null;
   let socket;
-  let timer;
   let stopped = false;
-  let attempt = 0;
   let authenticated = false;
   let processing = Promise.resolve();
   const { ready, settle: settleReady } = createReadyState();
-
-  function report(error) {
-    try {
-      onError(error);
-    } catch {}
-  }
-
-  function scheduleReconnect(code) {
-    if (stopped || !autoReconnect || code === 1000 || code === 1008) return false;
-    const delay = Math.min(retryDelayMs * 2 ** attempt, maxReconnectDelayMs);
-    attempt += 1;
-    logs.reconnectScheduled(code, delay, attempt, cursor);
-    timer = setTimeout(connect, delay);
-    timer.unref?.();
-    return true;
-  }
-
+  const lifecycle = createEventConnectionState({ onState, onError, settleReady });
   const processEvent = createEventProcessor({
     getCursor: () => cursor,
     setCursor: (value) => {
@@ -67,9 +53,9 @@ export default function createEventConnection({
     onEvent,
     logs,
   });
-
   async function connect() {
     if (stopped) return;
+    lifecycle.transition("connecting");
     authenticated = false;
     logs.started(cursor);
     let token;
@@ -78,8 +64,9 @@ export default function createEventConnection({
     } catch (error) {
       if (stopped) return;
       logs.tokenProviderFailed(error);
-      report(error);
-      if (!scheduleReconnect(1006)) settleReady(error);
+      if (!reconnect.schedule(1006, error)) {
+        lifecycle.fail(error);
+      } else lifecycle.report(error);
       return;
     }
     if (stopped) return;
@@ -87,8 +74,7 @@ export default function createEventConnection({
       const error = new TypeError("getAccessToken must return a non-empty bearer token");
       stopped = true;
       logs.invalidToken();
-      report(error);
-      settleReady(error);
+      lifecycle.fail(error);
       return;
     }
     try {
@@ -98,7 +84,8 @@ export default function createEventConnection({
         WebSocketImpl,
         onAuthenticated: () => {
           authenticated = true;
-          attempt = 0;
+          reconnect.reset();
+          lifecycle.transition("authenticated");
           logs.authenticated(cursor);
           settleReady();
         },
@@ -107,41 +94,54 @@ export default function createEventConnection({
             .then(() => (stopped ? undefined : processEvent(event)))
             .catch((error) => {
               logs.eventFailed(event, error);
-              report(error);
+              lifecycle.fail(error);
               stopped = true;
-              settleReady(error);
               socket.close(1011, "event processing failed");
             });
         },
         onClose: (code) => {
           logs.closed(code, authenticated, cursor);
-          const reconnecting = scheduleReconnect(code);
-          if (!authenticated && !reconnecting) {
+          const reconnecting = reconnect.schedule(code);
+          if (!reconnecting) {
+            lifecycle.transition(code === 1000 ? "closed" : "failed", { closeCode: code });
             settleReady(new Error(`WebSocket authentication closed with code ${code}`));
           }
         },
         onError: (error) => {
           logs.socketFailed(error);
-          report(error);
+          lifecycle.report(error);
         },
       });
     } catch (error) {
       stopped = true;
       logs.startFailed(error);
-      report(error);
-      settleReady(error);
+      lifecycle.fail(error);
     }
   }
 
+  const reconnect = createReconnectScheduler({
+    enabled: autoReconnect,
+    retryDelayMs,
+    maxReconnectDelayMs,
+    isStopped: () => stopped,
+    connect,
+    lifecycle,
+    logs,
+    getCursor: () => cursor,
+  });
   void connect();
   return {
     ready,
+    get state() {
+      return lifecycle.state;
+    },
     get cursor() {
       return cursor;
     },
     close() {
       stopped = true;
-      if (timer) clearTimeout(timer);
+      reconnect.cancel();
+      lifecycle.transition("closed");
       logs.clientClosed(cursor);
       settleReady(new Error("WebSocket connection closed by the client"));
       socket?.close(1000, "client closed");

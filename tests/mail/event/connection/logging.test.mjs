@@ -1,7 +1,7 @@
 import { expect, jest, test } from "@jest/globals";
-import createEventConnectionLogger from "../../../src/mail/event/connection-logging.mjs";
-import createEventConnection from "../../../src/mail/event/connection.mjs";
-import { FakeSocket } from "../../../test-fixtures/fake-socket.mjs";
+import createEventConnectionLogger from "../../../../src/mail/event/connection/logging.mjs";
+import createEventConnection from "../../../../src/mail/event/connection.mjs";
+import { FakeSocket } from "../../../../test-fixtures/fake-socket.mjs";
 
 test("writes safe structured lifecycle records for events and connections", () => {
   const logger = { debug: jest.fn(), warn: jest.fn(), error: jest.fn() };
