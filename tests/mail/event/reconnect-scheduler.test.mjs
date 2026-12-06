@@ -18,6 +18,8 @@ test("schedules bounded retries and rejects terminal close codes", () => {
   });
 
   expect(scheduler.schedule(1006)).toBe(true);
+  expect(scheduler.schedule(1006)).toBe(true);
+  expect(jest.getTimerCount()).toBe(1);
   expect(logs.reconnectScheduled).toHaveBeenLastCalledWith(1006, 10, 1, "7");
   jest.advanceTimersByTime(10);
   expect(connect).toHaveBeenCalledTimes(1);
