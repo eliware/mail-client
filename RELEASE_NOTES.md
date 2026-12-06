@@ -2,15 +2,22 @@
 
 ## 17.0.0 — 2026-12-06
 
+### Added
+
+- Expose event connection states through `connection.state` and the `onState` callback.
+- Pass an `AbortSignal` to token providers. Abort it when a connection closes, a request times out, or the caller cancels a request.
+
 ### Changed
 
-- Set the package version to 17.0.0 and update the directives version.
-- Use one default export in each JavaScript source module.
-- Expose the package client and error class through the default export.
-- Update package usage examples and TypeScript declarations for the default export.
-- Update dependencies and refresh the lockfile.
-- Use the shared logger from `@eliware/common/log`.
-- Expose event connection lifecycle states for consumer readiness.
+- Change package root exports from named exports to a default-exported object. Import the default object. Read `createMailClient` and `MailApiError` from it.
+- Use `@eliware/common/log` and remove the direct `@eliware/log` dependency.
+- Require server authentication and event messages to use JSON text WebSocket frames. Reject binary frames.
+
+### Fixed
+
+- Prevent duplicate reconnect timers from opening multiple event connections.
+- Validate message IDs before validating Discord link data.
+- Apply HTTP timeouts and caller cancellation while the token provider runs.
 
 ## 15.0.3 — 2026-10-30
 
