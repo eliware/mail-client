@@ -1,5 +1,12 @@
 # Release Notes
 
+## 18.0.0 — 2026-12-11
+
+### Changed
+
+- Update `@eliware/common` and `@eliware/test` to 18.0.0.
+- Set the package version to 18.0.0.
+
 ## 17.0.0 — 2026-12-06
 
 ### Added

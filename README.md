@@ -2,7 +2,7 @@
 
 ## @eliware/mail-client [![npm](https://img.shields.io/npm/v/@eliware/mail-client)](https://www.npmjs.com/package/@eliware/mail-client) [![License](https://img.shields.io/github/license/eliware/mail-client)](https://github.com/eliware/mail-client/blob/main/LICENSE) [![CI](https://github.com/eliware/mail-client/actions/workflows/ci.yaml/badge.svg)](https://github.com/eliware/mail-client/actions/workflows/ci.yaml)
 
-Mail client library for the Eliware mail platform.
+Client library for the Eliware Mail Server HTTP API, with browser and Node.js support and WebSocket events.
 
 ## Table of Contents
 
