@@ -4,8 +4,8 @@
 
 ### Changed
 
-- Update `@eliware/common` and `@eliware/test` to 18.0.0.
-- Set the package version to 18.0.0.
+- Update package metadata to describe the HTTP API client, browser and Node.js support, and WebSocket events.
+- Use `@eliware/common` 18.0.0 for Node.js logging.
 
 ## 17.0.0 — 2026-12-06
 
