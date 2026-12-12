@@ -170,7 +170,7 @@ The server must send authentication and event messages as JSON text frames. The 
 | `maxReconnectDelayMs` | `30000`       | Sets the longest reconnect wait interval.                                      |
 | `WebSocketImpl`       | Client option | Overrides the WebSocket constructor for this connection.                       |
 
-The connection object exposes `state`, `ready`, `cursor`, and `close()`. Its state is `connecting`, `authenticated`, `reconnecting`, `closed`, or `failed`. The optional `onState` callback receives each state change with its prior state and retry details when available. Callback errors do not stop the connection.
+The connection object exposes `state`, `ready`, `cursor`, and `close()`. Its state is `connecting`, `authenticated`, `reconnecting`, `closed`, or `failed`. The optional `onState` callback receives state changes, the prior state, and retry details when available. Callback errors do not stop the connection. Calling `close()` sets `state` to `closed`. Later socket callbacks do not change that state.
 
 The `ready` promise resolves after the first authentication acknowledgement. When `autoReconnect` is enabled, retryable token-provider failures and socket closures keep `ready` pending while the client retries. After the first authentication, use `state` or `onState` to observe later disconnects and recovery. The promise rejects when retries stop before authentication, the token value is invalid, socket construction fails, or the caller closes the connection.
 

@@ -5,8 +5,11 @@
 ### Changed
 
 - Update package metadata to describe the HTTP API client, browser and Node.js support, and WebSocket events.
-- Update `@eliware/common` to 19.0.0.
-- Update `@eliware/test` to 19.0.0.
+- Update `@eliware/common` to 19.0.0 for Node.js logging.
+
+### Fixed
+
+- Keep event connection state closed after `close()` when a late authentication frame arrives.
 
 ## 17.0.0 — 2026-12-06
 
