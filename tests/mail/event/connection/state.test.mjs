@@ -36,6 +36,17 @@ test("reports state changes without letting observer errors interrupt the connec
   });
   expect(() => failing.transition("closed")).not.toThrow();
   expect(failing.state).toBe("closed");
+
+  const terminal = createEventConnectionState({
+    onState: jest.fn(),
+    onError: jest.fn(),
+    settleReady: jest.fn(),
+  });
+  terminal.fail(new Error("connection failed"));
+  terminal.transition("authenticated");
+  expect(terminal.state).toBe("failed");
+  terminal.transition("closed");
+  expect(terminal.state).toBe("closed");
 });
 
 test("exposes reconnect state changes while ready remains an initial-authentication promise", async () => {

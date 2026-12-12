@@ -83,10 +83,10 @@ export default function createEventConnection({
         token,
         WebSocketImpl,
         onAuthenticated: () => {
-          authenticated = true;
+          authenticated = lifecycle.state !== "closed" && lifecycle.state !== "failed";
           reconnect.reset();
           lifecycle.transition("authenticated");
-          logs.authenticated(cursor);
+          if (authenticated) logs.authenticated(cursor);
           settleReady();
         },
         onEvent: (event) => {

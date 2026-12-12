@@ -2,7 +2,13 @@ function createEventConnectionState({ onState, onError, settleReady }) {
   let state = "connecting";
 
   function transition(nextState, details = {}) {
-    if (state === nextState) return;
+    if (
+      state === nextState ||
+      state === "closed" ||
+      (state === "failed" && nextState !== "closed")
+    ) {
+      return;
+    }
     const previousState = state;
     state = nextState;
     try {

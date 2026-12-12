@@ -8,7 +8,7 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-async function connect(overrides = {}) {
+async function connect({ closeImmediately, ...overrides } = {}) {
   const connection = createEventConnection({
     baseUrl: "https://mail.test",
     getAccessToken: () => "test-value",
@@ -17,6 +17,7 @@ async function connect(overrides = {}) {
     autoReconnect: false,
     ...overrides,
   });
+  if (closeImmediately) connection.close();
   await Promise.resolve();
   return { connection, socket: FakeSocket.instances.at(-1) };
 }
@@ -233,14 +234,13 @@ test("reports token provider failures", async () => {
   invalid.close();
 });
 
-test("allows close before readiness when callers ignore the ready promise", () => {
-  const connection = createEventConnection({
-    baseUrl: "https://mail.test",
-    getAccessToken: () => "test-value",
-    WebSocketImpl: FakeSocket,
-    onEvent: jest.fn(),
-  });
+test("ignores a late authentication acknowledgement after close", async () => {
+  const early = await connect({ closeImmediately: true });
+  expect(early.connection.state).toBe("closed");
+  const { connection, socket } = await connect();
   connection.close();
+  socket.emit("message", { data: '{"type":"authenticated"}' });
+  expect(connection.state).toBe("closed");
 });
 
 test("does not open or reconnect when closed during token retrieval", async () => {
