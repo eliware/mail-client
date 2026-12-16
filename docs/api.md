@@ -157,6 +157,11 @@ The client waits for this server frame before it delivers events:
 
 The server must send authentication and event messages as JSON text frames. The client rejects binary frames.
 
+The client closes the socket with code `4002` for invalid frames.
+The client uses code `4008` when the first server message does not acknowledge authentication.
+The client uses code `4011` when an event handler or acknowledgement fails.
+The client stops automatic reconnects when the peer returns any of these codes.
+
 | Option                | Default       | Description                                                                    |
 | --------------------- | ------------- | ------------------------------------------------------------------------------ |
 | `onEvent(event)`      | Required      | Processes one JSON event. A returned promise delays cursor acknowledgement.    |

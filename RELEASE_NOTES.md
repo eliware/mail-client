@@ -4,8 +4,7 @@
 
 ### Changed
 
-- Update `@eliware/common` and `@eliware/test` to 19.2.0.
-- Scope `glob` and `minimatch` overrides to `@eliware/test`.
+- Update `@eliware/common` to 19.2.0.
 
 ### Fixed
 
