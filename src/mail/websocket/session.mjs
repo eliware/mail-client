@@ -47,7 +47,9 @@ function createWebSocketSession({
     }
     if (message?.type !== "authenticated") onEvent(message);
   });
-  subscribe(socket, "close", (event) => onClose(event?.code ?? 1006));
+  subscribe(socket, "close", (event) =>
+    onClose(typeof event === "number" ? event : (event?.code ?? 1006)),
+  );
   subscribe(socket, "error", (error) =>
     onError(error instanceof Error ? error : new Error("WebSocket error")),
   );

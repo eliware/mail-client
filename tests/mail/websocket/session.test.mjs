@@ -84,3 +84,12 @@ test("closes invalid frames and reports socket errors", () => {
   closeSession.socket.emit("close");
   expect(onClose).toHaveBeenCalledWith(1006);
 });
+
+test("preserves numeric close codes from Node sockets", () => {
+  const onClose = jest.fn();
+  const session = start({ onClose });
+  session.socket.emit("close", 1008, Buffer.from("authentication failed"));
+  expect(onClose).toHaveBeenCalledWith(1008);
+  session.socket.emit("close", 1006);
+  expect(onClose).toHaveBeenLastCalledWith(1006);
+});
