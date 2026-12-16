@@ -24,7 +24,7 @@ function createWebSocketSession({
       ArrayBuffer.isView(data)
     ) {
       onError(new TypeError("WebSocket frames must use JSON text"));
-      socket.close(1002, "JSON text required");
+      socket.close(4002, "JSON text required");
       return;
     }
     let message;
@@ -32,7 +32,7 @@ function createWebSocketSession({
       message = JSON.parse(eventData(value));
     } catch (error) {
       onError(error);
-      socket.close(1002, "invalid JSON frame");
+      socket.close(4002, "invalid JSON frame");
       return;
     }
     if (!authenticated) {
@@ -42,7 +42,7 @@ function createWebSocketSession({
         return;
       }
       onError(new Error("mail-server did not acknowledge WebSocket authentication"));
-      socket.close(1008, "authentication required");
+      socket.close(4008, "authentication required");
       return;
     }
     if (message?.type !== "authenticated") onEvent(message);

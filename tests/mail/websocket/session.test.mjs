@@ -17,6 +17,9 @@ class Socket {
     this.sent.push(value);
   }
   close(code, reason) {
+    if (code !== 1000 && (code < 3000 || code > 4999)) {
+      throw new Error("Invalid browser WebSocket close code");
+    }
     this.closed = { code, reason };
   }
   emit(name, ...args) {
@@ -56,22 +59,22 @@ test("closes invalid frames and reports socket errors", () => {
   const onError = jest.fn();
   const session = start({ onError });
   session.socket.emit("message", Buffer.from("{}"), true);
-  expect(session.socket.closed.code).toBe(1002);
+  expect(session.socket.closed.code).toBe(4002);
   const invalidJson = start({ onError });
   invalidJson.socket.emit("message", { data: "{" });
-  expect(invalidJson.socket.closed.code).toBe(1002);
+  expect(invalidJson.socket.closed.code).toBe(4002);
   const wrongFrame = start({ onError });
   wrongFrame.socket.emit("message", { data: "{}" });
-  expect(wrongFrame.socket.closed.code).toBe(1008);
+  expect(wrongFrame.socket.closed.code).toBe(4008);
   if (typeof Blob !== "undefined") {
     const binaryBlob = start({ onError });
     binaryBlob.socket.emit("message", { data: new Blob(["{}"]), type: "binary" });
-    expect(binaryBlob.socket.closed).toEqual({ code: 1002, reason: "JSON text required" });
+    expect(binaryBlob.socket.closed).toEqual({ code: 4002, reason: "JSON text required" });
   }
   for (const data of [new ArrayBuffer(2), new Uint8Array([123])]) {
     const binaryView = start({ onError });
     binaryView.socket.emit("message", { data });
-    expect(binaryView.socket.closed).toEqual({ code: 1002, reason: "JSON text required" });
+    expect(binaryView.socket.closed).toEqual({ code: 4002, reason: "JSON text required" });
   }
   const live = start({ onError });
   live.socket.emit("error", "socket failure");

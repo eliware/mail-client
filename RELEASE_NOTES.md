@@ -10,6 +10,7 @@
 ### Fixed
 
 - Preserve numeric close codes from Node WebSocket implementations.
+- Use browser-compatible close codes for invalid frames and failed event handlers.
 
 ## 19.0.0 — 2026-12-12
 

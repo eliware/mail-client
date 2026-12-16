@@ -26,6 +26,9 @@ test("schedules bounded retries and rejects terminal close codes", () => {
   expect(scheduler.schedule(1006)).toBe(true);
   expect(logs.reconnectScheduled).toHaveBeenLastCalledWith(1006, 15, 2, "7");
   expect(scheduler.schedule(1008)).toBe(false);
+  for (const code of [4002, 4008, 4011]) {
+    expect(scheduler.schedule(code)).toBe(false);
+  }
   scheduler.reset();
   scheduler.cancel();
   jest.useRealTimers();

@@ -96,7 +96,7 @@ export default function createEventConnection({
               logs.eventFailed(event, error);
               lifecycle.fail(error);
               stopped = true;
-              socket.close(1011, "event processing failed");
+              socket.close(4011, "event processing failed");
             });
         },
         onClose: (code) => {

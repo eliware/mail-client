@@ -12,7 +12,11 @@ function createReconnectScheduler({
   let timer;
 
   function schedule(code, error) {
-    if (isStopped() || !enabled || [1000, 1002, 1003, 1007, 1008, 1009, 1010].includes(code))
+    if (
+      isStopped() ||
+      !enabled ||
+      [1000, 1002, 1003, 1007, 1008, 1009, 1010, 4002, 4008, 4011].includes(code)
+    )
       return false;
     if (timer !== undefined) return true;
     const delay = Math.min(retryDelayMs * 2 ** attempt, maxReconnectDelayMs);

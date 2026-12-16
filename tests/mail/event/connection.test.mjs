@@ -117,7 +117,7 @@ test("skips old events and closes after handler or acknowledgement errors", asyn
   failure.socket.emit("message", { data: '{"event_id":"10"}' });
   await jest.advanceTimersByTimeAsync(0);
   expect(failingHandler).toHaveBeenCalledTimes(1);
-  expect(failure.socket.closed.code).toBe(1011);
+  expect(failure.socket.closed.code).toBe(4011);
   expect(jest.getTimerCount()).toBe(0);
   expect(FakeSocket.instances).toHaveLength(socketCountBeforeFailure + 1);
   failure.connection.close();
@@ -128,7 +128,7 @@ test("skips old events and closes after handler or acknowledgement errors", asyn
   await badCursor.connection.ready;
   badCursor.socket.emit("message", { data: '{"event_id":"not-a-number"}' });
   await jest.advanceTimersByTimeAsync(0);
-  expect(badCursor.socket.closed.code).toBe(1011);
+  expect(badCursor.socket.closed.code).toBe(4011);
   badCursor.connection.close();
 
   const onMalformedEvent = jest.fn();
@@ -143,7 +143,7 @@ test("skips old events and closes after handler or acknowledgement errors", asyn
   await jest.advanceTimersByTimeAsync(0);
   expect(onMalformedEvent).not.toHaveBeenCalled();
   expect(malformedEvent.connection.cursor).toBeNull();
-  expect(malformedEvent.socket.closed.code).toBe(1011);
+  expect(malformedEvent.socket.closed.code).toBe(4011);
   malformedEvent.connection.close();
 
   const ackFailure = await connect({
@@ -160,7 +160,7 @@ test("skips old events and closes after handler or acknowledgement errors", asyn
   await ackFailure.connection.ready;
   ackFailure.socket.emit("message", { data: '{"event_id":"10"}' });
   await jest.advanceTimersByTimeAsync(0);
-  expect(ackFailure.socket.closed.code).toBe(1011);
+  expect(ackFailure.socket.closed.code).toBe(4011);
   ackFailure.connection.close();
 });
 
