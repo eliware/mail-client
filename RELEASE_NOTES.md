@@ -1,5 +1,11 @@
 # Release Notes
 
+## 20.1.0 — 2026-12-17
+
+### Changed
+
+- Update `@eliware/common` and `@eliware/test` to 20.1.0.
+
 ## 19.2.0 — 2026-12-16
 
 ### Changed
