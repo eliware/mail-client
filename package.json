@@ -1,6 +1,6 @@
 {
   "name": "@eliware/mail-client",
-  "version": "20.1.0",
+  "version": "21.0.0",
   "type": "module",
   "description": "Client library for the Eliware Mail Server HTTP API, with browser and Node.js support and WebSocket events.",
   "keywords": [
@@ -43,10 +43,10 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@eliware/common": "^20.1.0"
+    "@eliware/common": "^21.0.0"
   },
   "devDependencies": {
-    "@eliware/test": "^20.1.0",
+    "@eliware/test": "^21.0.0",
     "typescript": "^7.1.2"
   },
   "jest": {
