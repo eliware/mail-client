@@ -1,4 +1,4 @@
-version: "21.0"
+version: "23.0"
 description: Requirements for the shared Eliware mail API client library.
 directives:
   - id: E-1051.0
