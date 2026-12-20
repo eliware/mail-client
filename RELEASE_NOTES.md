@@ -6,6 +6,11 @@
 
 - Update `@eliware/common` and `@eliware/test` to 23.0.0.
 
+### Fixed
+
+- Accept Node.js WebSocket text frames in byte buffers.
+- Close the socket if WebSocket listener registration fails.
+
 ## 21.0.0 — 2026-12-19
 
 ### Changed

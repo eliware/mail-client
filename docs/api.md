@@ -155,7 +155,7 @@ The client waits for this server frame before it delivers events:
 { "type": "authenticated" }
 ```
 
-The server must send authentication and event messages as JSON text frames. The client rejects binary frames.
+The server must send authentication and event messages as JSON text frames. The client rejects binary frames. Node.js sockets can pass text frames as byte buffers. The client accepts those buffers when the socket identifies the frame as text.
 
 The client closes the socket with code `4002` for invalid frames.
 The client uses code `4008` when the first server message does not acknowledge authentication.
