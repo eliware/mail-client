@@ -47,10 +47,10 @@ test("sends authentication first and emits events only after acknowledgement", (
   const session = start({ onAuthenticated, onEvent });
   session.socket.emit("open");
   expect(JSON.parse(session.socket.sent[0]).type).toBe("authenticate");
-  session.socket.emit("message", Buffer.from('{"type":"authenticated"}'));
+  session.socket.emit("message", Buffer.from('{"type":"authenticated"}'), false);
   expect(onAuthenticated).toHaveBeenCalledTimes(1);
-  session.socket.emit("message", Buffer.from('{"type":"authenticated"}'));
-  session.socket.emit("message", Buffer.from('{"event_id":"1"}'));
+  session.socket.emit("message", Buffer.from('{"type":"authenticated"}'), false);
+  session.socket.emit("message", Buffer.from('{"event_id":"1"}'), false);
   expect(onEvent).toHaveBeenCalledWith({ event_id: "1" });
   expect(onEvent).toHaveBeenCalledTimes(1);
 });
@@ -95,4 +95,16 @@ test("preserves numeric close codes from Node sockets", () => {
   expect(onClose).toHaveBeenCalledWith(1008);
   session.socket.emit("close", 1006);
   expect(onClose).toHaveBeenLastCalledWith(1006);
+});
+
+test("closes the socket when listener registration fails", () => {
+  class FailingSocket extends Socket {
+    on() {
+      throw new Error("listener setup failed");
+    }
+  }
+  expect(() =>
+    createWebSocketSession({ url: "wss://mail.test/ws", WebSocketImpl: FailingSocket }),
+  ).toThrow("listener setup failed");
+  expect(Socket.current.closed.code).toBe(1000);
 });
