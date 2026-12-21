@@ -1,3 +1,4 @@
+import isBinaryFrame from "./frame-policy.mjs";
 import eventData from "./frames.mjs";
 import subscribe from "./listeners.mjs";
 
@@ -17,14 +18,7 @@ function createWebSocketSession({
       socket.send(JSON.stringify({ type: "authenticate", token }));
     });
     subscribe(socket, "message", (value, isBinary) => {
-      const data = value?.data;
-      if (
-        isBinary ||
-        (typeof Blob !== "undefined" && data instanceof Blob) ||
-        data instanceof ArrayBuffer ||
-        ArrayBuffer.isView(data) ||
-        (isBinary !== false && (value instanceof ArrayBuffer || ArrayBuffer.isView(value)))
-      ) {
+      if (isBinaryFrame(value, isBinary)) {
         onError(new TypeError("WebSocket frames must use JSON text"));
         socket.close(4002, "JSON text required");
         return;
