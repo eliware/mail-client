@@ -1,5 +1,5 @@
-version: "24.0"
-description: Requirements for the shared Eliware mail API client library.
+version: "26.0"
+description: Requirements for the shared eliware mail API client library.
 directives:
   - id: E-1051.0
     dos:
@@ -7,7 +7,7 @@ directives:
       - Publish the native ESM package as `@eliware/mail-client` with TypeScript declarations.
       - Keep API calls, responses, attachments, and events aligned with mail-server contracts.
       - Keep this package focused on mail API calls and client-side event handling.
-      - Keep EliD OAuth sign-in in mail-web and its separate identity client.
+      - Keep elid OAuth sign-in in mail-web and its separate identity client.
       - Build and publish this package before any consumer rewrite starts.
     donts:
       - Do not connect to SMTP, MariaDB, RabbitMQ, or shared file storage.

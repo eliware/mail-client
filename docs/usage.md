@@ -20,7 +20,7 @@ Use a short-lived browser token in browser code. The mail-web server keeps its l
 
 The library does not read `MAIL_API_URL`, `MAIL_API_TOKEN`, or `MAIL_WEB_API_TOKEN`. The host application reads those values and passes them through `baseUrl` and `getAccessToken`. Read [package details](package.md) for each value's purpose and default.
 
-EliD sign-in belongs to mail-web. This package does not run OAuth flows and does not depend on `@eliware/elid-client`.
+elid sign-in belongs to mail-web. This package does not run OAuth flows and does not depend on `@eliware/elid-client`.
 
 ## Create a Node.js client
 

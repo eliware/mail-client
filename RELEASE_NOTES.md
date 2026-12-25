@@ -1,5 +1,13 @@
 # Release Notes
 
+## 26.0.0 — 2026-12-25
+
+### Changed
+
+- Update `@eliware/common` and `@eliware/test` to 26.0.0.
+- Remove the validation-only Knit `dev` deployment target.
+- Use lowercase eliware project names in current reader-facing prose.
+
 ## 24.0.0 — 2026-12-20
 
 ### Changed
