@@ -1,6 +1,5 @@
-import isBinaryFrame from "./frame-policy.mjs";
-import eventData from "./frames.mjs";
 import subscribe from "./listeners.mjs";
+import createMessageHandler from "./session/message.mjs";
 
 function createWebSocketSession({
   url,
@@ -12,37 +11,15 @@ function createWebSocketSession({
   onError,
 }) {
   const socket = new WebSocketImpl(url);
-  let authenticated = false;
   try {
     subscribe(socket, "open", () => {
       socket.send(JSON.stringify({ type: "authenticate", token }));
     });
-    subscribe(socket, "message", (value, isBinary) => {
-      if (isBinaryFrame(value, isBinary)) {
-        onError(new TypeError("WebSocket frames must use JSON text"));
-        socket.close(4002, "JSON text required");
-        return;
-      }
-      let message;
-      try {
-        message = JSON.parse(eventData(value));
-      } catch (error) {
-        onError(error);
-        socket.close(4002, "invalid JSON frame");
-        return;
-      }
-      if (!authenticated) {
-        if (message?.type === "authenticated") {
-          authenticated = true;
-          onAuthenticated();
-          return;
-        }
-        onError(new Error("mail-server did not acknowledge WebSocket authentication"));
-        socket.close(4008, "authentication required");
-        return;
-      }
-      if (message?.type !== "authenticated") onEvent(message);
-    });
+    subscribe(
+      socket,
+      "message",
+      createMessageHandler({ socket, onAuthenticated, onEvent, onError }),
+    );
     subscribe(socket, "close", (event) =>
       onClose(typeof event === "number" ? event : (event?.code ?? 1006)),
     );

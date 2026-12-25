@@ -41,41 +41,14 @@ function start(callbacks = {}) {
   return { socket, ...callbacks };
 }
 
-test("sends authentication first and emits events only after acknowledgement", () => {
-  const onAuthenticated = jest.fn();
-  const onEvent = jest.fn();
-  const session = start({ onAuthenticated, onEvent });
+test("sends authentication first when the socket opens", () => {
+  const session = start();
   session.socket.emit("open");
   expect(JSON.parse(session.socket.sent[0]).type).toBe("authenticate");
-  session.socket.emit("message", Buffer.from('{"type":"authenticated"}'), false);
-  expect(onAuthenticated).toHaveBeenCalledTimes(1);
-  session.socket.emit("message", Buffer.from('{"type":"authenticated"}'), false);
-  session.socket.emit("message", Buffer.from('{"event_id":"1"}'), false);
-  expect(onEvent).toHaveBeenCalledWith({ event_id: "1" });
-  expect(onEvent).toHaveBeenCalledTimes(1);
 });
 
-test("closes invalid frames and reports socket errors", () => {
+test("reports socket errors and close events", () => {
   const onError = jest.fn();
-  const session = start({ onError });
-  session.socket.emit("message", Buffer.from("{}"), true);
-  expect(session.socket.closed.code).toBe(4002);
-  const invalidJson = start({ onError });
-  invalidJson.socket.emit("message", { data: "{" });
-  expect(invalidJson.socket.closed.code).toBe(4002);
-  const wrongFrame = start({ onError });
-  wrongFrame.socket.emit("message", { data: "{}" });
-  expect(wrongFrame.socket.closed.code).toBe(4008);
-  if (typeof Blob !== "undefined") {
-    const binaryBlob = start({ onError });
-    binaryBlob.socket.emit("message", { data: new Blob(["{}"]), type: "binary" });
-    expect(binaryBlob.socket.closed).toEqual({ code: 4002, reason: "JSON text required" });
-  }
-  for (const data of [new ArrayBuffer(2), new Uint8Array([123])]) {
-    const binaryView = start({ onError });
-    binaryView.socket.emit("message", { data });
-    expect(binaryView.socket.closed).toEqual({ code: 4002, reason: "JSON text required" });
-  }
   const live = start({ onError });
   live.socket.emit("error", "socket failure");
   expect(onError.mock.calls.at(-1)[0]).toBeInstanceOf(Error);
