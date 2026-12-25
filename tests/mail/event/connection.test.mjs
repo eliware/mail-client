@@ -115,12 +115,12 @@ test("skips old events and closes after handler or acknowledgement errors", asyn
   await failure.connection.ready;
   failure.socket.emit("message", { data: '{"event_id":"9"}' });
   failure.socket.emit("message", { data: '{"event_id":"10"}' });
+  failure.socket.emit("close", { code: 1006 });
   await jest.advanceTimersByTimeAsync(0);
   expect(failingHandler).toHaveBeenCalledTimes(1);
   expect(failure.socket.closed.code).toBe(4011);
   expect(jest.getTimerCount()).toBe(0);
   expect(FakeSocket.instances).toHaveLength(socketCountBeforeFailure + 1);
-  failure.connection.close();
 
   const badCursor = await connect({ after: "1", onEvent: jest.fn(), onError: jest.fn() });
   badCursor.socket.emit("open");

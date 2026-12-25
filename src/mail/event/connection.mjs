@@ -94,6 +94,7 @@ export default function createEventConnection({
             .then(() => (stopped ? undefined : processEvent(event)))
             .catch((error) => {
               logs.eventFailed(event, error);
+              reconnect.cancel();
               lifecycle.fail(error);
               stopped = true;
               socket.close(4011, "event processing failed");
@@ -102,10 +103,9 @@ export default function createEventConnection({
         onClose: (code) => {
           logs.closed(code, authenticated, cursor);
           const reconnecting = reconnect.schedule(code);
-          if (!reconnecting) {
-            lifecycle.transition(code === 1000 ? "closed" : "failed", { closeCode: code });
-            settleReady(new Error(`WebSocket authentication closed with code ${code}`));
-          }
+          if (reconnecting) return;
+          lifecycle.transition(code === 1000 ? "closed" : "failed", { closeCode: code });
+          settleReady(new Error(`WebSocket authentication closed with code ${code}`));
         },
         onError: (error) => {
           logs.socketFailed(error);
