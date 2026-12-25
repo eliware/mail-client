@@ -5,8 +5,11 @@
 ### Changed
 
 - Update `@eliware/common` and `@eliware/test` to 26.0.0.
-- Remove the validation-only Knit `dev` deployment target.
-- Use lowercase eliware project names in current reader-facing prose.
+
+### Fixed
+
+- Keep durable WebSocket reconnects on the server-stored consumer cursor.
+- Preserve listener registration errors when WebSocket setup fails.
 
 ## 24.0.0 — 2026-12-20
 
