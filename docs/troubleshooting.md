@@ -4,7 +4,7 @@ Use this guide to find common mail-server API and WebSocket connection problems.
 
 ## HTTP authentication fails
 
-Check that the token provider returns a valid bearer token for every request. Mail-client calls the provider before each HTTP request.
+Check that the token provider returns a valid bearer token for every request. mail-client calls the provider before each HTTP request.
 
 For browser requests, request a new short-lived token through the signed-in host application. Keep long-lived API tokens on the server.
 
@@ -30,4 +30,4 @@ Set `MAIL_CLIENT_LOG_LEVEL=debug` or `LOG_LEVEL=debug` before the Node.js proces
 
 The browser entry stays silent by default. Pass a logger with `debug`, `warn`, and `error` methods to receive browser-side records.
 
-Mail-client omits tokens, message bodies, attachment bytes, event payloads, and complete request addresses from its own records.
+mail-client omits tokens, message bodies, attachment bytes, event payloads, and complete request addresses from its own records.

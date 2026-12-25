@@ -104,7 +104,7 @@ Pass `discordChannelId` and `discordMessageId` as decimal Discord Snowflake stri
 
 Pass filter objects to `inbox.list()`, `messages.list()`, `sent.list()`, and `events.read()`. The client omits `null` and `undefined` values. It encodes array values as repeated query parameters.
 
-Inbound routes accept filters such as `limit`, `before`, `after`, `query`, `folder`, `domain`, `address`, `from`, and `to`. Sent routes accept `limit`, `before`, `after`, `query`, `from`, and `to`. Mail-server validates, caps, or ignores filters according to its API contract.
+Inbound routes accept filters such as `limit`, `before`, `after`, `query`, `folder`, `domain`, `address`, `from`, and `to`. Sent routes accept `limit`, `before`, `after`, `query`, `from`, and `to`. mail-server validates, caps, or ignores filters according to its API contract.
 
 `events.read()` returns `data.events`, `data.next_cursor`, and `data.has_more`. It maps `consumerId` to the `consumer_id` query parameter. It rejects calls that include both `after` and `consumerId`.
 
@@ -114,7 +114,7 @@ The event acknowledgement method maps `consumerId` to `consumer_id` in its JSON 
 
 Pass a JSON object to `send()`. Common fields include `from`, `to`, `cc`, `bcc`, `subject`, `body`, `html`, `attachments`, `idempotencyKey`, `replyToMessageId`, `replyMode`, and `forwardMessageId`.
 
-Use `replyMode` values `reply`, `reply-all`, or `forward` with the matching source-message field. Mail-server decides which send actions the caller may use and which sender addresses it accepts.
+Use `replyMode` values `reply`, `reply-all`, or `forward` with the matching source-message field. mail-server decides which send actions the caller may use and which sender addresses it accepts.
 
 The library does not retry any request. Include a stable idempotency key when the application retries a send after an uncertain network result. `sent.retryUncertain()` also requires `{ deliveryId, confirmDuplicateRisk: true }`.
 

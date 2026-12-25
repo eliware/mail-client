@@ -2,7 +2,7 @@
   "name": "@eliware/mail-client",
   "version": "26.0.0",
   "type": "module",
-  "description": "Client library for the eliware Mail Server HTTP API, with browser and Node.js support and WebSocket events.",
+  "description": "Client library for the eliware mail-server HTTP API, with browser and Node.js support and WebSocket events.",
   "keywords": [
     "browser",
     "client-library",
