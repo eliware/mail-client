@@ -72,12 +72,23 @@ test("preserves numeric close codes from Node sockets", () => {
 
 test("closes the socket when listener registration fails", () => {
   class FailingSocket extends Socket {
-    on() {
-      throw new Error("listener setup failed");
+    on(name, handler) {
+      if (name === "error") throw new Error("listener setup failed");
+      super.on(name, handler);
+    }
+    close(code, reason) {
+      super.close(code, reason);
+      this.emit("close", code);
     }
   }
+  const onClose = jest.fn();
   expect(() =>
-    createWebSocketSession({ url: "wss://mail.test/ws", WebSocketImpl: FailingSocket }),
+    createWebSocketSession({
+      url: "wss://mail.test/ws",
+      WebSocketImpl: FailingSocket,
+      onClose,
+    }),
   ).toThrow("listener setup failed");
   expect(Socket.current.closed.code).toBe(1000);
+  expect(onClose).not.toHaveBeenCalled();
 });
