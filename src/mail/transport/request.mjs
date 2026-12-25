@@ -1,12 +1,7 @@
 import MailApiError from "../api/error.mjs";
 import createTokenRequest from "../event/token-request.mjs";
+import prepareBody from "./body.mjs";
 import errorPayload from "./error-payload.mjs";
-
-function isPlainObject(value) {
-  if (value === null || typeof value !== "object") return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
 
 function createRequest({ apiOrigin, getAccessToken, fetchImpl, timeoutMs, logger }) {
   async function request(path, options = {}) {
@@ -46,12 +41,7 @@ function createRequest({ apiOrigin, getAccessToken, fetchImpl, timeoutMs, logger
     const headers = new Headers(options.headers);
     headers.set("accept", "application/json");
     headers.set("authorization", `Bearer ${token}`);
-    const body = options.body;
-    const isJsonBody = isPlainObject(body);
-    const requestBody = isJsonBody ? JSON.stringify(body) : body;
-    if (isJsonBody && !headers.has("content-type")) {
-      headers.set("content-type", "application/json");
-    }
+    const requestBody = prepareBody(options.body, headers);
 
     let response;
     try {
