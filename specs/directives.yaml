@@ -1,5 +1,5 @@
 version: "27.0"
-description: Requirements for the shared eliware mail API client library.
+description: Defines the shared HTTP and event clients for mail applications.
 directives:
   - id: E-1051.0
     dos:
@@ -8,7 +8,7 @@ directives:
       - Keep API calls, responses, attachments, and events aligned with mail-server contracts.
       - Keep this package focused on mail API calls and client-side event handling.
       - Keep elid OAuth sign-in in mail-web and its separate identity client.
-      - Build and publish this package before any consumer rewrite starts.
+      - Test the package archive before clients use the new API.
     donts:
       - Do not connect to SMTP, MariaDB, RabbitMQ, or shared file storage.
       - Do not depend on `@eliware/elid-client` or run OAuth flows.
@@ -82,3 +82,63 @@ directives:
       - Do not log tokens, message bodies, attachment contents, event payloads, or full request
         URLs.
       - Do not require logging from browser clients.
+  - id: E-1051.5
+    dos:
+      - "Export `verifyMessage`, `inspectMessage`, `getReplyStatus`, `getWebhookStatus`,
+        `previewReply` and `resolveMessage` on the HTTP client."
+      - "Map those methods to `verify`, `inspect`, `reply-status`, `webhook-status`, `preview` and
+        `resolve` under `/api/messages/{id}/`."
+      - "Use GET for reads and POST for preview and resolution."
+      - "Accept cursor options on inspection and `queue=open` on inbound lists."
+      - "Expose matching declarations for Node.js and browsers."
+      - "Keep all IDs as decimal strings through URL construction, JSON and event callbacks."
+      - "Reject numeric mail IDs before requests to prevent precision loss."
+      - "Preserve nullable results, safe flags, revisions, continuation cursors and request IDs."
+      - "Keep unknown status values distinct from success."
+    donts:
+      - "Do not infer sender trust or mailbox access in the library."
+      - "Do not use a broader query when a method lacks server support."
+    examples:
+      - 'Keep `"6000000000000000001"` unchanged across a JSON round trip.'
+  - id: E-1051.6
+    dos:
+      - "Support `text`, `replyToMessageId`, `replyMode`, `once`, `idempotencyKey` and destination
+        confirmation on both send paths."
+      - "Pass preview results to callers without sending mail."
+      - "Preserve server error codes for duplicates, key conflicts, unsupported actions and stale
+        previews."
+      - "After a missing response, expose an uncertain result with the request ID when available."
+      - "Keep attachment streams single use unless the caller supplies a new stream."
+    donts:
+      - "Do not create a new key during retries."
+      - "Do not turn a guarded reply into an ordinary send."
+  - id: E-1051.7
+    dos:
+      - "Offer `reply.updated` as an optional event beside existing creation and deletion events."
+      - "Preserve the event ID, source ID and revision across reconnects."
+      - "Expose deletion events for inbound and sent copies without requiring new subscriptions."
+      - "Keep cursor commits under caller control."
+    donts:
+      - "Do not acknowledge events before the consumer completes its work."
+      - "Do not translate resolution into deletion."
+  - id: E-1051.8
+    dos:
+      - "Test matching HTTP fixtures in Node.js and the browser build."
+      - "Test older payloads, denied access, unknown results and decimal IDs above the safe
+        integer limit."
+      - "Test interrupted multipart requests, duplicate replies and reconnects during deletion."
+      - "Check package exports and declarations against an installed archive before release."
+      - "If compatibility tests fail, stop publication and keep consumers on the last compatible
+        version."
+    donts:
+      - "Do not use live credentials in package tests."
+  - id: E-1051.9
+    dos:
+      - Read `capabilities.teamMailV1` from `GET /api/status` before new actions.
+      - For guarded replies, use `POST /api/v1/messages/{id}/reply` for JSON and multipart data.
+      - Pass `confirmationToken` only after the caller confirms the preview.
+      - If the flag is false or missing, report unsupported actions before sending.
+      - Test a server downgrade between the status request and submission.
+    donts:
+      - Do not retry a versioned reply through a legacy route.
+      - Do not require the new flag for existing lists, reads or deletion.

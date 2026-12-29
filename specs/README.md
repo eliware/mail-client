@@ -1,3 +1,3 @@
-# Specifications
+# mail-client specifications
 
-- [Repository directives](directives.yaml)
+- [Directives](directives.yaml)
