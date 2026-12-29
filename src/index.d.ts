@@ -172,6 +172,10 @@ export interface MailClient {
     delete(domain: string): Promise<JsonEnvelope<unknown>>;
   };
   send(message: MailSendRequest): Promise<JsonEnvelope<unknown>>;
+  reply(
+    id: string,
+    fields: MailSendRequest & { confirmationToken?: string; idempotencyKey: string; once: boolean },
+  ): Promise<JsonEnvelope<unknown>>;
   sendMultipart(formData: FormData): Promise<JsonEnvelope<unknown>>;
   attachments: { download(id: string | number): Promise<Response> };
   events: {

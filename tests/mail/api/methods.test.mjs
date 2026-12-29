@@ -37,6 +37,17 @@ test("maps public methods to current mail-server API routes", async () => {
   await api.domains.create("example.test");
   await api.domains.delete("example.test");
   await api.send({ to: ["eli@example.test"] });
+  await api.reply("6000000000000000001", {
+    to: ["eli@example.test"],
+    confirmationToken: "preview-token",
+    idempotencyKey: "stable-key",
+    once: true,
+  });
+  await api.reply("6000000000000000001", {
+    to: ["eli@example.test"],
+    idempotencyKey: "follow-up-key",
+    once: false,
+  });
   await api.sendMultipart(new FormData());
   await api.attachments.download("att-1");
   await api.events.read({ after: "100", limit: 10 });
@@ -70,6 +81,8 @@ test("maps public methods to current mail-server API routes", async () => {
     "/api/domains",
     "/api/domains/example.test",
     "/api/send",
+    "/api/v1/messages/6000000000000000001/reply",
+    "/api/v1/messages/6000000000000000001/reply",
     "/api/send-multipart",
     "/api/events?after=100&limit=10",
     "/api/events?consumer_id=consumer-1&limit=10",
@@ -79,6 +92,18 @@ test("maps public methods to current mail-server API routes", async () => {
   ]);
   expect(request).toHaveBeenCalledWith("/api/attachments/att-1");
   expect(requestJson.mock.calls[0][1]).toEqual({ method: "POST" });
+  const replies = requestJson.mock.calls
+    .filter(([path]) => path === "/api/v1/messages/6000000000000000001/reply")
+    .map(([, options]) => options.body);
+  expect(replies).toEqual([
+    {
+      to: ["eli@example.test"],
+      confirmationToken: "preview-token",
+      idempotencyKey: "stable-key",
+      once: true,
+    },
+    { to: ["eli@example.test"], idempotencyKey: "follow-up-key", once: false },
+  ]);
   expect(requestJson.mock.calls[8][1]).toMatchObject({ method: "PATCH", body: { isRead: true } });
   expect(requestJson.mock.calls[18][1].body).toEqual({
     delivery_id: "d1",
@@ -106,6 +131,15 @@ test("requires valid identifiers and uncertain retry confirmation", () => {
 
   expect(() => api.messages.get("")).toThrow("id must be a non-empty string or number");
   expect(() => api.messages.get(null)).toThrow("id must be a non-empty string or number");
+  expect(() => api.reply(42, { idempotencyKey: "key", once: true })).toThrow(
+    "id must be a decimal string",
+  );
+  expect(() => api.reply("1", { once: true })).toThrow("idempotencyKey must be a non-empty string");
+  expect(() => api.reply("abc", {})).toThrow("id must be a decimal string");
+  expect(() => api.reply("1", { idempotencyKey: "" })).toThrow(
+    "idempotencyKey must be a non-empty string",
+  );
+  expect(() => api.reply("1", { idempotencyKey: "key" })).toThrow("once must be a boolean");
   expect(() => api.sent.retryUncertain("s1", { deliveryId: "d1" })).toThrow(
     "confirmDuplicateRisk must be true for uncertain delivery retries",
   );
