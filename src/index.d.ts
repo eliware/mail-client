@@ -120,9 +120,18 @@ export interface MailClient {
     >;
   };
   status(): Promise<JsonEnvelope<unknown>>;
-  inbox: { list(filters?: Query): Promise<JsonEnvelope<unknown>> };
+  inbox: { list(filters?: Query & { queue?: "open" }): Promise<JsonEnvelope<unknown>> };
   messages: {
     list(filters?: Query): Promise<JsonEnvelope<unknown>>;
+    verifyMessage(id: string): Promise<JsonEnvelope<unknown>>;
+    inspectMessage(
+      id: string,
+      options?: { after?: string; limit?: number },
+    ): Promise<JsonEnvelope<unknown>>;
+    getReplyStatus(id: string): Promise<JsonEnvelope<unknown>>;
+    getWebhookStatus(id: string): Promise<JsonEnvelope<unknown>>;
+    previewReply(id: string, input: Record<string, unknown>): Promise<JsonEnvelope<unknown>>;
+    resolveMessage(id: string, input: Record<string, unknown>): Promise<JsonEnvelope<unknown>>;
     unreadCount(): Promise<JsonEnvelope<unknown>>;
     get(id: string | number): Promise<JsonEnvelope<unknown>>;
     headers(id: string | number): Promise<JsonEnvelope<unknown>>;

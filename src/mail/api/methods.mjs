@@ -38,24 +38,7 @@ function validateDiscordIds(channelId, messageId) {
 function createApiMethods({ request, requestJson }) {
   const json = (method, path, body) =>
     requestJson(path, { method, ...(body === undefined ? {} : { body }) });
-  const messages = {
-    list: (filters) => requestJson(withQuery("/api/messages", filters)),
-    unreadCount: () => requestJson("/api/messages/unread-count"),
-    get: (id) => requestJson(itemPath("messages", id)),
-    headers: (id) => requestJson(itemPath("messages", id, "/headers")),
-    thread: (id) => requestJson(itemPath("messages", id, "/thread")),
-    update: (id, changes) => json("PATCH", itemPath("messages", id), changes),
-    delete: (id) => json("DELETE", itemPath("messages", id)),
-    saveDiscordLink: (id, link = {}) => {
-      const path = itemPath("messages", id, "/discord-links"),
-        { discordChannelId, discordMessageId } = link ?? {};
-      validateDiscordIds(discordChannelId, discordMessageId);
-      return json("PUT", path, {
-        discord_channel_id: discordChannelId,
-        discord_message_id: discordMessageId,
-      });
-    },
-  };
+  const messages = createMessageMethods({ requestJson, json, withQuery, validateDiscordIds });
   const sent = {
     list: (filters) => requestJson(withQuery("/api/sent", filters)),
     get: (id) => requestJson(itemPath("sent", id)),
@@ -148,3 +131,4 @@ function createApiMethods({ request, requestJson }) {
 }
 
 export default createApiMethods;
+import createMessageMethods from "./messages.mjs";
