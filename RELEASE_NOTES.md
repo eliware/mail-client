@@ -4,6 +4,8 @@
 
 ### Added
 
+- Set `teamMailV1: true` in `events.read()` or `connectEvents()` to receive `reply.updated` events.
+
 - Use `reply` for guarded JSON replies or `replyMultipart` for guarded replies with files.
 - Both methods check server support before submission and report uncertain outcomes without automatic retries.
 

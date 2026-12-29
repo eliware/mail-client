@@ -13,6 +13,7 @@ export default function createEventConnection({
   acknowledgeEvent,
   WebSocketImpl = globalThis.WebSocket,
   after,
+  teamMailV1,
   consumerId,
   onEvent,
   onError = () => {},
@@ -36,19 +37,18 @@ export default function createEventConnection({
     maxReconnectDelayMs,
     after,
   });
-  let cursor = after ?? null,
-    socket;
-  let stopped = false,
-    authenticated = false;
+  let socket;
+  let cursor = after ?? null;
+  let stopped = false;
+  let authenticated = false;
+  const getCursor = () => cursor;
   let processing = Promise.resolve();
   const { ready, settle: settleReady } = createReadyState();
   const lifecycle = createEventConnectionState({ onState, onError, settleReady });
   const tokenRequest = createTokenRequest(getAccessToken);
   const processEvent = createEventProcessor({
-    getCursor: () => cursor,
-    setCursor: (value) => {
-      cursor = value;
-    },
+    getCursor,
+    setCursor: (value) => (cursor = value),
     consumerId,
     acknowledgeEvent,
     onEvent,
@@ -79,7 +79,7 @@ export default function createEventConnection({
     }
     try {
       socket = createWebSocketSession({
-        url: socketUrl(baseUrl, consumerId === undefined ? cursor : null, consumerId),
+        url: socketUrl(baseUrl, cursor, consumerId, teamMailV1),
         token,
         WebSocketImpl,
         onAuthenticated: () => {
@@ -126,7 +126,7 @@ export default function createEventConnection({
     connect,
     lifecycle,
     logs,
-    getCursor: () => cursor,
+    getCursor,
   });
   void connect();
   return {

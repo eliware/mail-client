@@ -34,7 +34,13 @@ export interface MailEvent {
   payload: unknown;
 }
 
+export interface ReplyUpdatedEvent extends MailEvent {
+  event_type: "reply.updated";
+  payload: { message_id: string; revision: number };
+}
+
 export interface EventConnectionOptions {
+  teamMailV1?: boolean;
   after?: string;
   consumerId?: string;
   onEvent(event: MailEvent): void | Promise<void>;
@@ -182,10 +188,11 @@ export interface MailClient {
   attachments: { download(id: string | number): Promise<Response> };
   events: {
     read(options?: {
+      teamMailV1?: boolean;
       after?: string;
       consumerId?: string;
       limit?: number;
-    }): Promise<JsonEnvelope<unknown>>;
+    }): Promise<JsonEnvelope<{ events: MailEvent[]; [field: string]: unknown }>>;
     acknowledge(consumerId: string, cursor: string): Promise<JsonEnvelope<unknown>>;
   };
   connectEvents(options: EventConnectionOptions): EventConnection;

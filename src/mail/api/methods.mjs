@@ -83,7 +83,7 @@ function createApiMethods({ request, requestJson }) {
     },
   };
   const events = {
-    read: ({ after, consumerId, limit } = {}) => {
+    read: ({ after, consumerId, limit, teamMailV1 } = {}) => {
       if (after != null && consumerId != null) {
         throw new TypeError("after and consumerId cannot be used together");
       }
@@ -92,6 +92,7 @@ function createApiMethods({ request, requestJson }) {
           after,
           consumer_id: consumerId,
           limit,
+          teamMailV1: teamMailV1 === true ? true : undefined,
         }),
       );
     },

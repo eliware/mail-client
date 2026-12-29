@@ -108,6 +108,16 @@ Inbound routes accept filters such as `limit`, `before`, `after`, `query`, `fold
 
 `events.read()` returns `data.events`, `data.next_cursor`, and `data.has_more`. It maps `consumerId` to the `consumer_id` query parameter. It rejects calls that include both `after` and `consumerId`.
 
+Set `teamMailV1: true` in `events.read()` or `connectEvents()` to receive `reply.updated` events.
+The client keeps this option across reconnects.
+The `ReplyUpdatedEvent` type describes the event. Its payload includes `message_id` and `revision`.
+Keep `event_id` and `message_id` as decimal strings.
+
+Both modes receive `message.deleted` for inbound mail and `outbound.deleted` for sent mail without this option.
+Use `payload.message_id` or `payload.outbound_id` to remove the copy from open views.
+When you resolve a task, the server keeps the message.
+
+After you process an HTTP page, call `events.acknowledge()` to save progress for a durable consumer.
 The event acknowledgement method maps `consumerId` to `consumer_id` in its JSON body. Pass a stable consumer ID and a decimal cursor string.
 
 ## Send data
