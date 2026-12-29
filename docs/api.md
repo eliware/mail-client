@@ -194,3 +194,20 @@ The event has `event_id`, `cursor`, `event_type`, `occurred_at`, and `payload` f
 The Node.js entry uses timestamped JSON logs through `@eliware/common/log` by default. Set `MAIL_CLIENT_LOG_LEVEL` or `LOG_LEVEL` to `debug` to enable debug records. The browser entry has no Node-only logging import and uses a silent logger by default. Supply an object with `debug`, `warn`, and `error` methods to inject a logger.
 
 The client logs HTTP methods, response statuses, durations, error names, request IDs, and WebSocket lifecycle details. It does not log bearer tokens, message bodies, attachment bytes, event payloads, or full request addresses. Pass `logger` in event connection options to override the client logger for a WebSocket connection.
+
+## Guarded replies
+
+Call `reply(id, fields)` for JSON or `replyMultipart(id, formData)` for files.
+Use a decimal string for the message ID.
+Both methods check `data.capabilities.teamMailV1` at `GET /api/status` before they post to `/api/v1/messages/{id}/reply`.
+The client does not retry through a legacy route.
+
+Include `text`, `replyMode`, a stable `idempotencyKey`, and a boolean `once`.
+For multipart requests, use the strings `"true"` and `"false"` for `once`.
+If the preview requires confirmation, confirm the destination before you include `confirmationToken`.
+If you include `replyToMessageId`, match the route ID.
+For a deliberate follow-up, use a new key with `once` set to false.
+
+An HTTP 202 response includes `data.outboundId`.
+If the client reports `reply_uncertain`, check the reply status before you retry.
+For a retry, use the same key and content with new attachment files.

@@ -72,6 +72,7 @@ export interface MailSendRequest {
   cc?: string | string[];
   bcc?: string | string[];
   subject?: string;
+  text?: string;
   body?: string;
   html?: string;
   attachments?: unknown[];
@@ -175,7 +176,8 @@ export interface MailClient {
   reply(
     id: string,
     fields: MailSendRequest & { confirmationToken?: string; idempotencyKey: string; once: boolean },
-  ): Promise<JsonEnvelope<unknown>>;
+  ): Promise<JsonEnvelope<{ outboundId: string }>>;
+  replyMultipart(id: string, formData: FormData): Promise<JsonEnvelope<{ outboundId: string }>>;
   sendMultipart(formData: FormData): Promise<JsonEnvelope<unknown>>;
   attachments: { download(id: string | number): Promise<Response> };
   events: {

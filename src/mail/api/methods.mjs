@@ -1,3 +1,6 @@
+import createReplies from "./replies.mjs";
+import createMessageMethods from "./messages.mjs";
+
 function withQuery(path, values = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {
@@ -121,18 +124,7 @@ function createApiMethods({ request, requestJson }) {
       delete: (domain) => json("DELETE", itemPath("domains", domain)),
     },
     send: (message) => json("POST", "/api/send", message),
-    reply: (id, fields) => {
-      if (typeof id !== "string" || !/^\d+$/u.test(id)) {
-        throw new TypeError("id must be a decimal string");
-      }
-      if (typeof fields?.idempotencyKey !== "string" || fields.idempotencyKey.length === 0) {
-        throw new TypeError("idempotencyKey must be a non-empty string");
-      }
-      if (typeof fields.once !== "boolean") {
-        throw new TypeError("once must be a boolean");
-      }
-      return json("POST", `/api/v1/messages/${encodeURIComponent(id)}/reply`, fields);
-    },
+    ...createReplies(requestJson),
     sendMultipart: (formData) =>
       requestJson("/api/send-multipart", { method: "POST", body: formData }),
     attachments: {
@@ -143,4 +135,3 @@ function createApiMethods({ request, requestJson }) {
 }
 
 export default createApiMethods;
-import createMessageMethods from "./messages.mjs";

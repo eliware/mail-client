@@ -4,7 +4,11 @@ import createApiMethods from "../../../src/mail/api/methods.mjs";
 
 test("maps public methods to current mail-server API routes", async () => {
   const request = jest.fn(async (path, options) => ({ path, options }));
-  const requestJson = jest.fn(async (path, options) => ({ path, options }));
+  const requestJson = jest.fn(async (path, options) => ({
+    path,
+    options,
+    data: { capabilities: { teamMailV1: true } },
+  }));
   const api = createApiMethods({ request, requestJson });
 
   await api.auth.requestBrowserToken();
@@ -81,7 +85,9 @@ test("maps public methods to current mail-server API routes", async () => {
     "/api/domains",
     "/api/domains/example.test",
     "/api/send",
+    "/api/status",
     "/api/v1/messages/6000000000000000001/reply",
+    "/api/status",
     "/api/v1/messages/6000000000000000001/reply",
     "/api/send-multipart",
     "/api/events?after=100&limit=10",
