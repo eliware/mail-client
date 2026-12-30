@@ -236,7 +236,9 @@ For a retry, use the same key and content with new attachment files.
 
 ## Team mail
 
-Use decimal strings for mail IDs. The client checks `data.capabilities.teamMailV1` before each team request.
+Use decimal strings for mail IDs. The client checks `data.capabilities.teamMailV1` before team message actions and open queue requests.
+For the open queue, use a [role credential](usage.md#work-with-a-role-queue) from a trusted application.
+An operator token does not select a role queue.
 If the server lacks support, the client reports `unsupported_action`.
 Existing reads, lists without the open queue filter, and deletions work without the flag.
 
@@ -249,7 +251,7 @@ Existing reads, lists without the open queue filter, and deletions work without 
 - Pass `{ queue: "open" }` to `inbox.list()` or `messages.list()` to request open tasks.
 
 For more entries, pass the matching value from `data.inspect.cursors` as `attachmentsCursor`, `repliesCursor`, `webhooksCursor`, or `historyCursor`.
-A null request count means that the count is unknown. An unknown status does not prove success.
+Keep the same role and message ID for each page. A null request count means that the count is unknown. An unknown status does not prove success.
 
 If you pass `once` or `confirmationToken` to `send()` or `sendMultipart()`, include `replyToMessageId`, `once`, and `idempotencyKey`.
 The client applies the same guards as `reply()` and `replyMultipart()`.

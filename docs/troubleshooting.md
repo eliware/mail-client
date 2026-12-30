@@ -31,3 +31,21 @@ Set `MAIL_CLIENT_LOG_LEVEL=debug` or `LOG_LEVEL=debug` before the Node.js proces
 The browser entry stays silent by default. Pass a logger with `debug`, `warn`, and `error` methods to receive browser-side records.
 
 mail-client omits tokens, message bodies, attachment bytes, event payloads, and complete request addresses from its own records.
+
+## A role request fails
+
+If you receive `unsupported_action`, pause the role client.
+Check `data.capabilities.teamMailV1` on every server instance before you continue work.
+Do not retry a guarded reply through an older route.
+
+For HTTP 403, check the [credential type](usage.md#credentials) and the permissions for the action.
+Role credentials cannot use `mail.search()`, read raw headers, open threads or delete mail.
+For HTTP 404, check that the role can see the message.
+Do not use an operator credential to bypass a role restriction.
+
+## A guarded reply fails
+
+- For `preview_changed`, request a new preview before you confirm the destination.
+- For `already_replied`, check `messages.getReplyStatus(id)` before you plan a new reply.
+- For `key_conflict`, compare the request with the content you first sent under that key.
+- For `reply_uncertain`, follow the [retry guidance](api.md#guarded-replies).

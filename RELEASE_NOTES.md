@@ -2,32 +2,37 @@
 
 ## 27.0.1 — 2026-12-30
 
-### Fixed
-
-- Keep the request ID from the response header when a reply response ends before the client receives all JSON data.
-
-### Breaking changes
-
-- Pass mail IDs as strings. The client rejects numeric IDs before requests.
-
-### Migration
-
-- Keep the decimal strings when you read IDs from the server.
-
 ### Added
 
-- Check verification, inspect messages, read reply and webhook status, preview replies, and resolve open tasks.
-- Request open tasks with `queue=open`. The client checks server support before team actions.
-
-- Set `teamMailV1: true` in `events.read()` or `connectEvents()` to receive `reply.updated` events.
-
-- Use `reply` for guarded JSON replies or `replyMultipart` for guarded replies with files.
-- Both methods check server support before submission and report uncertain outcomes without automatic retries.
+- Verify and inspect mail with `messages.verifyMessage()` and `messages.inspectMessage()`. Use separate cursors for attachments, replies, webhooks and history.
+- Check reply and webhook status with `messages.getReplyStatus()` and `messages.getWebhookStatus()`.
+- Request open tasks with `queue=open` and a role credential. Use `messages.resolveMessage()` to resolve a task without deleting mail.
+- Preview destinations with `messages.previewReply()`. Use `reply()` for JSON or `replyMultipart()` for files.
+- Set `teamMailV1: true` in `events.read()` or `connectEvents()` to receive `reply.updated` events across reconnects.
+- Use the new TypeScript declarations for team responses, inspection options and reply events.
 
 ### Changed
 
-- Define Phase 1 requirements for typed mail verification, inspection, reply previews, guarded replies, resolution, and optional events.
-- Clarify that consumers must test the package archive before using the new API.
+- The client checks server support before team actions. Guarded sends use the versioned reply route and do not retry through older routes.
+- Guarded replies require a stable key and a boolean `once` value. Each attachment file supports one submission.
+- The guides distinguish role credentials from operator credentials. Only an approved operator can delete mail globally.
+- The package updates its specifications, tests and indirect development dependencies. The client separates Discord ID checks from multipart replies.
+
+### Fixed
+
+- The client keeps available request IDs from incomplete JSON responses and transport errors. It reports `reply_uncertain` when it cannot verify a guarded reply.
+
+### Breaking changes
+
+- The client rejects numeric mail IDs before requests.
+- The `once` and `confirmationToken` fields select guarded replies in `send()` and `sendMultipart()`.
+
+### Migration
+
+- Keep mail IDs as decimal strings from the server.
+- Before you start role clients, verify that every server instance reports `data.capabilities.teamMailV1: true`.
+- For guarded sends, supply `replyToMessageId`, `idempotencyKey` and `once`.
+- If the preview requires confirmation, confirm the destination before you pass `confirmationToken`.
 
 ## 27.0.0 — 2026-12-27
 

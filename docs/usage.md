@@ -14,7 +14,14 @@ Node.js requires Fetch, Headers, AbortSignal, URL, and WebSocket APIs. Node.js 2
 
 ## Credentials
 
-Use a long-lived API token in trusted Node.js applications. Keep a different token for each application or CLI installation. Store server tokens in Kubernetes secrets or a separate secret store.
+Select the credential for the client.
+
+- A role credential lets a trusted application work with mail that the role can read.
+- An operator credential allows global deletion. Each operator application or CLI installation needs its own token.
+- A browser token gives a browser short-term access through its host application.
+
+Keep long-lived credentials in a secret store. Do not give a role client an operator token or a web token.
+Do not send a role credential to a browser. The server rejects role requests with an `Origin` header.
 
 Use a short-lived browser token in browser code. The mail-web server keeps its long-lived token and requests a browser token from `POST /api/auth/token`. The mail-web server sends the short-lived token to the signed-in browser through its authenticated session.
 
@@ -22,7 +29,7 @@ The library does not read `MAIL_API_URL`, `MAIL_API_TOKEN`, or `MAIL_WEB_API_TOK
 
 elid sign-in belongs to mail-web. This package does not run OAuth flows and does not depend on `@eliware/elid-client`.
 
-## Create a Node.js client
+## Create a Node.js operator client
 
 Pass the mail-server base address and a token provider. The client calls the provider for every HTTP request and each new WebSocket connection.
 
@@ -75,7 +82,37 @@ The browser calls mail-server directly. Configure mail-server to allow the mail-
 
 Refresh a browser token before it expires. The client asks the token provider for a token before each HTTP call and each WebSocket reconnect. The host application handles sign-in, token refresh, and session storage.
 
-## Read and change mail
+## Work with a role queue
+
+Before you start a role client, verify that every server instance reports `data.capabilities.teamMailV1: true`.
+Use a separate client for each role. Supply the role credential through `getAccessToken`.
+Keep the same role credential across inspection, preview, submission and retries.
+
+In this example, the trusted application supplies `baseUrl`, `readRoleCredential` and a decimal string `messageId` from the role queue.
+
+```js
+const roleMail = createMailClient({ baseUrl, getAccessToken: readRoleCredential });
+const queue = await roleMail.messages.list({ queue: "open" });
+const { data } = await roleMail.messages.inspectMessage(messageId);
+const next = data.inspect.cursors.history;
+if (next) {
+  await roleMail.messages.inspectMessage(messageId, { historyCursor: next });
+}
+```
+
+Check `data.inspect.verification.flags` before you prepare a reply.
+An unknown result does not prove sender identity.
+Follow the [guarded reply procedure](api.md#guarded-replies) for previews, confirmation and retries.
+
+When the work ends, call `roleMail.messages.resolveMessage(messageId)` only if the role can resolve tasks.
+The server returns `data.resolvedAt` and removes the task from that role’s open queue.
+Other roles and the operator keep the message.
+
+## Read and change mail as an operator
+
+Use the operator client for `mail.search()`, raw headers, threads and explicit deletion.
+For global deletion, call `mail.messages.delete(id)` for inbound mail or `mail.sent.delete(id)` for sent mail.
+Each connected view must remove the matching copy when it receives the [deletion event](api.md#websocket-event-methods).
 
 Use named methods for common routes. JSON methods return the complete server envelope.
 
