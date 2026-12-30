@@ -25,7 +25,7 @@ export default async function checkTeam(entry) {
   expect(() => client.sent.delete(1)).toThrow(TypeError);
   expect(() => m.verifyMessage(1)).toThrow(TypeError);
   expect(calls).toHaveLength(0);
-  const verification = { status: "unknown" };
+  const verification = { status: "unknown", flags: ["automated"] };
   const webhooks = [{ requestCount: null, state: "unknown" }];
   for (const [method, path, run, data] of [
     ["GET", root + "/verify", () => m.verifyMessage(id), { verification }],
@@ -90,6 +90,12 @@ export default async function checkTeam(entry) {
         ["POST", route],
       ]);
     }
+    response = () => new Response("{", { status: 202, headers: { "x-request-id": "partial" } });
+    await expect(submit()).rejects.toMatchObject({ code: "reply_uncertain", requestId: "partial" });
+    expect(calls.splice(0)).toEqual([
+      ["GET", "/api/status"],
+      ["POST", route],
+    ]);
     response = () => {
       throw new TypeError("lost");
     };

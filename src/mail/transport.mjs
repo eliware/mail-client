@@ -31,7 +31,16 @@ function createTransport({
   const request = createRequest({ apiOrigin, getAccessToken, fetchImpl, timeoutMs, logger });
 
   async function requestJson(path, options) {
-    return (await request(path, options)).json();
+    const response = await request(path, options);
+    try {
+      return await response.json();
+    } catch (error) {
+      const requestId = response.headers.get("x-request-id");
+      if (requestId && Object.isExtensible(error)) {
+        error.requestId = requestId;
+      }
+      throw error;
+    }
   }
 
   return { request, requestJson, baseUrl: apiOrigin };

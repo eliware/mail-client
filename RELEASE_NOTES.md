@@ -2,6 +2,10 @@
 
 ## 27.0.1 — 2026-12-30
 
+### Fixed
+
+- Keep the request ID from the response header when a reply response ends before the client receives all JSON data.
+
 ### Breaking changes
 
 - Pass mail IDs as strings. The client rejects numeric IDs before requests.

@@ -124,6 +124,7 @@ export interface InspectionOptions {
 }
 export interface Verification {
   status: string;
+  flags: string[];
   [field: string]: unknown;
 }
 export interface ReplyStatus {
