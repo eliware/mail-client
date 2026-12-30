@@ -33,6 +33,13 @@ class SmokeSocket {
 
 const server = createServer(async (request, response) => {
   assert.equal(request.headers.authorization, "Bearer temporary-token");
+  if (request.url === "/api/messages/12345678901234567890/preview") {
+    assert.equal(request.method, "POST");
+    response.end(
+      JSON.stringify({ data: { to: ["reply@example.test"], warnings: [] }, request_id: "preview" }),
+    );
+    return;
+  }
   if (request.url === "/api/auth/token") {
     response.end(
       JSON.stringify({ data: { access_token: "temporary-token" }, request_id: "smoke-1" }),
@@ -54,6 +61,8 @@ try {
   assert.equal(token.data.access_token, "temporary-token");
   const status = await client.status();
   assert.equal(status.data.ok, true);
+  const preview = await client.messages.previewReply("12345678901234567890");
+  assert.deepEqual(preview.data.to, ["reply@example.test"]);
   const seen = [];
   const events = client.connectEvents({ onEvent: (event) => seen.push(event.event_id) });
   await events.ready;

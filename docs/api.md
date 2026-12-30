@@ -100,7 +100,27 @@ Pass a non-empty ID to methods that read or change one item. The client converts
 
 Pass `discordChannelId` and `discordMessageId` as decimal Discord Snowflake strings to each `saveDiscordLink()` method. The client rejects zero, non-decimal, and out-of-range IDs before it sends a request. A save method returns `data.message_id` or `data.outbound_id`, plus the Discord links in `data.discord_links`. The `discordLinks.find()` method returns `data.mail_kind` and `data.mail_id`. These methods preserve standard `MailApiError` failures.
 
+## Mailbox inspection
+
+Use decimal strings for message IDs and cursor IDs. The new methods reject numeric IDs before transport.
+
+- Call `messages.inspectMessage(id)` to read `data.message`, `data.attachments` and `data.replies`.
+- Call `messages.getReplies(id, { before, beforeId })` to read older replies.
+- With operator access, call `messages.getWebhookStatus(id)` to read `data.webhooks`.
+- Call `messages.previewReply(id, body)` to check recipients and warnings without sending mail.
+- For a recipient preview, omit the body. For files, supply only metadata.
+
+The client preserves `origin`, author, envelope sender, reply address, DMARC result, flags and recipients. An unknown source does not prove that the mail came from a local client.
+A server that lacks a route can return a `MailApiError`. The client does not send mail during a preview.
+
 ## List filters
+
+For message and sent lists, use an inclusive UTC `since` value. For all inbound folders, set `folder: "all"`.
+For older rows, pass the exact last timestamp as `before` and its ID as `beforeId`.
+For newer rows, pair `after` with `afterId`. Keep the same filters and timestamp precision.
+
+For operator reads, pass `{ includeDeleted: true }` to `messages.list`, `messages.get`, `sent.list` or `sent.get`.
+The server rejects browser sessions for retained reads. If the server omits confirmation, the client reports `RETAINED_READ_UNSUPPORTED`.
 
 Pass filter objects to `inbox.list()`, `messages.list()`, `sent.list()`, and `events.read()`. The client omits `null` and `undefined` values. It encodes array values as repeated query parameters.
 
@@ -112,10 +132,11 @@ The event acknowledgement method maps `consumerId` to `consumer_id` in its JSON 
 
 ## Send data
 
-Pass a JSON object to `send()`. Common fields include `from`, `to`, `cc`, `bcc`, `subject`, `body`, `html`, `attachments`, `idempotencyKey`, `replyToMessageId`, `replyMode`, and `forwardMessageId`.
+Pass a JSON object to `send()`. Common fields include `from`, `to`, `cc`, `bcc`, `subject`, `text`, `body`, `html`, `attachments`, `idempotencyKey`, `replyToMessageId`, `replyMode`, and `forwardMessageId`.
 
 Use `replyMode` values `reply`, `reply-all`, or `forward` with the matching source-message field. mail-server decides which send actions the caller may use and which sender addresses it accepts.
 
+Keep the same text, recipients, files and reply references for each retry. For a different intent, use a new key.
 The library does not retry any request. Include a stable idempotency key when the application retries a send after an uncertain network result. `sent.retryUncertain()` also requires `{ deliveryId, confirmDuplicateRisk: true }`.
 
 For file uploads, create a native `FormData` object and call `sendMultipart(formData)`. Append fields accepted by the mail-server multipart route. Do not set the multipart content type manually.
@@ -180,6 +201,9 @@ The connection object exposes `state`, `ready`, `cursor`, and `close()`. Its sta
 The `ready` promise resolves after the first authentication acknowledgement. When `autoReconnect` is enabled, retryable token-provider failures and socket closures keep `ready` pending while the client retries. After the first authentication, use `state` or `onState` to observe later disconnects and recovery. The promise rejects when retries stop before authentication, the token value is invalid, socket construction or listener registration fails, or the caller closes the connection.
 
 The server accepts cursors from `0` through the maximum Snowflake ID. It requires decimal strings without leading zeroes, except for `0` itself.
+
+After `reply.updated`, refresh reply status through HTTP. Use `message.deleted` and `outbound.deleted` as separate notices for inbound and sent mail.
+After a handler failure, start a new connection with the last acknowledged cursor or the same consumer ID.
 
 The client calls one event handler at a time. With `consumerId`, it sends that ID in the WebSocket URL and acknowledges each event after its handler succeeds. The server stores progress for that consumer. The client advances `cursor` only after the server accepts the acknowledgement. If event handling or acknowledgement fails, the client reports the error, closes the socket, and stops automatic reconnects.
 

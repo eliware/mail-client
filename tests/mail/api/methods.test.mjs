@@ -210,3 +210,9 @@ test("returns Discord link envelopes and preserves API errors", async () => {
     apiError,
   );
 });
+
+test("reads the inbox without filters", async () => {
+  const requestJson = jest.fn();
+  await createApiMethods({ requestJson }).inbox.list();
+  expect(requestJson).toHaveBeenCalledWith("/api/inbox");
+});

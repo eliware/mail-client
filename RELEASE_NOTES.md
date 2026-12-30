@@ -2,6 +2,14 @@
 
 ## 27.0.10 — 2026-12-30
 
+### Added
+
+- Inspect messages, read reply history and check webhook status with the new message methods.
+- Preview reply recipients without sending mail.
+- Request retained mail with operator access. The client checks that the server confirms access.
+- Use typed filters for paging with tied timestamps and the `text` field for plain mail.
+- The tests cover missing responses, repeated events and replay of `reply.updated` and deletion notices.
+
 ### Changed
 
 - This development cycle starts from 27.0.0. The separate 27.0.1 release retains its own history.

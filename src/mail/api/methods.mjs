@@ -1,3 +1,4 @@
+import createMailbox from "./mailbox.mjs";
 function withQuery(path, values = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {
@@ -38,10 +39,10 @@ function validateDiscordIds(channelId, messageId) {
 function createApiMethods({ request, requestJson }) {
   const json = (method, path, body) =>
     requestJson(path, { method, ...(body === undefined ? {} : { body }) });
+  const mailbox = createMailbox({ requestJson, withQuery, itemPath, json });
   const messages = {
-    list: (filters) => requestJson(withQuery("/api/messages", filters)),
+    ...mailbox.messages,
     unreadCount: () => requestJson("/api/messages/unread-count"),
-    get: (id) => requestJson(itemPath("messages", id)),
     headers: (id) => requestJson(itemPath("messages", id, "/headers")),
     thread: (id) => requestJson(itemPath("messages", id, "/thread")),
     update: (id, changes) => json("PATCH", itemPath("messages", id), changes),
@@ -57,8 +58,7 @@ function createApiMethods({ request, requestJson }) {
     },
   };
   const sent = {
-    list: (filters) => requestJson(withQuery("/api/sent", filters)),
-    get: (id) => requestJson(itemPath("sent", id)),
+    ...mailbox.sent,
     status: (id) => requestJson(itemPath("sent", id, "/status")),
     retry: (id) => json("POST", itemPath("sent", id, "/retry")),
     cancel: (id) => json("POST", itemPath("sent", id, "/cancel")),

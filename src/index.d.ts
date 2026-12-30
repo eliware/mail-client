@@ -72,6 +72,7 @@ export interface MailSendRequest {
   cc?: string | string[];
   bcc?: string | string[];
   subject?: string;
+  text?: string;
   body?: string;
   html?: string;
   attachments?: unknown[];
@@ -107,6 +108,49 @@ export interface DiscordMailLookupResult {
   mail_id: string;
 }
 
+export type MailPage = Query & {
+  since?: string;
+  before?: string;
+  beforeId?: string;
+  after?: string;
+  afterId?: string;
+  includeDeleted?: boolean;
+};
+export interface MailRow {
+  [field: string]: unknown;
+  message_id?: string;
+  outbound_id?: string;
+  origin?: "smtp" | "local" | "unknown";
+  from?: string | null;
+  envelope_sender?: string | null;
+  reply_to?: string | null;
+  dmarc?: "pass" | "none" | "not_applicable" | "unknown";
+  flags?: string[];
+  to?: string[];
+  cc?: string[];
+  status?: string;
+  deleted_at?: string | null;
+  includeDeleted?: boolean;
+}
+export interface ReplyHistory {
+  replies: MailRow[];
+}
+export interface Inspection extends ReplyHistory {
+  message: MailRow;
+  attachments: Record<string, unknown>[];
+}
+export interface ReplyPreview extends MailRow {
+  subject: string;
+  warnings: string[];
+}
+export interface WebhookStatus {
+  webhooks: {
+    status: "pending" | "retrying" | "sent" | "failed";
+    attempts: number;
+    [field: string]: unknown;
+  }[];
+}
+
 export interface MailClient {
   request(path: string, options?: RequestInit): Promise<Response>;
   requestJson<T = unknown>(path: string, options?: RequestInit): Promise<T>;
@@ -122,9 +166,23 @@ export interface MailClient {
   status(): Promise<JsonEnvelope<unknown>>;
   inbox: { list(filters?: Query): Promise<JsonEnvelope<unknown>> };
   messages: {
-    list(filters?: Query): Promise<JsonEnvelope<unknown>>;
+    inspectMessage(id: string): Promise<JsonEnvelope<Inspection>>;
+    getReplies(
+      id: string,
+      options?: Pick<MailPage, "before" | "beforeId" | "after" | "afterId"> & { limit?: number },
+    ): Promise<JsonEnvelope<ReplyHistory>>;
+    getWebhookStatus(id: string): Promise<JsonEnvelope<WebhookStatus>>;
+    previewReply(id: string, body?: MailSendRequest): Promise<JsonEnvelope<ReplyPreview>>;
+    list(
+      filters?: MailPage,
+    ): Promise<
+      JsonEnvelope<{ messages: MailRow[]; includeDeleted?: boolean; [field: string]: unknown }>
+    >;
     unreadCount(): Promise<JsonEnvelope<unknown>>;
-    get(id: string | number): Promise<JsonEnvelope<unknown>>;
+    get(
+      id: string | number,
+      options?: { includeDeleted?: boolean },
+    ): Promise<JsonEnvelope<MailRow>>;
     headers(id: string | number): Promise<JsonEnvelope<unknown>>;
     thread(id: string | number): Promise<JsonEnvelope<unknown>>;
     update(id: string | number, changes: Record<string, unknown>): Promise<JsonEnvelope<unknown>>;
@@ -136,8 +194,15 @@ export interface MailClient {
   };
   search(query: string): Promise<JsonEnvelope<unknown>>;
   sent: {
-    list(filters?: Query): Promise<JsonEnvelope<unknown>>;
-    get(id: string | number): Promise<JsonEnvelope<unknown>>;
+    list(
+      filters?: MailPage,
+    ): Promise<
+      JsonEnvelope<{ messages: MailRow[]; includeDeleted?: boolean; [field: string]: unknown }>
+    >;
+    get(
+      id: string | number,
+      options?: { includeDeleted?: boolean },
+    ): Promise<JsonEnvelope<MailRow>>;
     status(id: string | number): Promise<JsonEnvelope<unknown>>;
     retry(id: string | number): Promise<JsonEnvelope<unknown>>;
     cancel(id: string | number): Promise<JsonEnvelope<unknown>>;
