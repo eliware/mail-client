@@ -2,7 +2,7 @@
 
 ## Installation and support
 
-Install the package with npm:
+Use npm to install the published package.
 
 ```sh
 npm install @eliware/mail-client
@@ -16,7 +16,7 @@ The Node.js entry uses `@eliware/common/log` from the `@eliware/common` runtime 
 
 ## Environment values
 
-The library accepts `baseUrl` and `getAccessToken` as required client options. It does not read API URLs or API tokens from the environment. The examples use these application-owned values:
+The library accepts `baseUrl` and `getAccessToken` as required client options. It does not read API URLs or API tokens from the environment. The host supplies the example values. The Node.js entry reads optional log settings.
 
 | Value                   | Example default              | Required status                  | Purpose                                                  |
 | ----------------------- | ---------------------------- | -------------------------------- | -------------------------------------------------------- |
@@ -28,7 +28,9 @@ The library accepts `baseUrl` and `getAccessToken` as required client options. I
 
 The host application reads the first three values and passes them to the library. Keep long-lived tokens on trusted servers. The library reads the two log-level values in the Node.js entry. The browser entry does not read them.
 
-The package requires `baseUrl` and `getAccessToken` when you create a client. The environment values above belong to the example host applications. Only the two log-level values come from the library process environment.
+Only `examples/basic.mjs` supplies placeholder defaults for the address and token. The usage guide requires explicit values.
+The server example uses a separate token such as `MAIL_WEB_API_TOKEN=replace-with-a-server-token`.
+For optional debug logs, use `MAIL_CLIENT_LOG_LEVEL=debug` or `LOG_LEVEL=debug`.
 
 ## Package contents
 

@@ -16,6 +16,20 @@
 - The specification defines mailbox inspection, reply previews, paging, retry behavior and event handling for Node.js and browsers.
 - The package version advances to 27.0.10. The lockfile updates indirect dependencies.
 
+### Breaking changes
+
+- Compared with 27.0.1, the client omits `messages.verifyMessage()`, `messages.resolveMessage()`, `messages.getReplyStatus()`, `reply()` and `replyMultipart()`.
+- The client no longer checks `teamMailV1` or selects guarded routes for `send()` and `sendMultipart()`.
+- The client no longer reports `reply_uncertain`. The client no longer adds the request ID to JSON parse errors.
+- Inspection no longer accepts separate cursors. The client omits the team queue and the event option for team mail.
+- The declarations omit `ReplyUpdatedEvent`, `InspectionOptions`, `Verification` and `ReplyStatus`.
+
+### Migration
+
+- If your application requires guarded replies or team tasks, keep version 27.0.1.
+- For reply history, use `messages.getReplies(id, options)`. For mailbox details, use `messages.inspectMessage(id)`.
+- Pass decimal IDs as strings. For retries, keep the same request and key.
+
 ## 27.0.1 — 2026-12-30
 
 ### Added

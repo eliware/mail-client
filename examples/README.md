@@ -19,7 +19,7 @@ The example prints the JSON response from the configured mail API. The API must 
 
 ## Smoke check
 
-The smoke check needs no credentials or live mail service. It starts a local API server and fake WebSocket, then checks token requests, status requests, authentication, and event delivery.
+Use Node.js 26 or later. The smoke check needs no credentials or live mail service. It starts a local API server and a fake WebSocket. It checks token requests, status requests, a reply preview, authentication and event delivery.
 
 Run `npm run smoke` from the package root.
 

@@ -1,7 +1,7 @@
-import { expect, jest, test } from "@jest/globals";
+import { expect, test } from "@jest/globals";
 import browser from "../../../src/index.browser.mjs";
 import node from "../../../src/index.mjs";
-
+import { envelope, fixture } from "../../../test-fixtures/mailbox.mjs";
 const id = "12345678901234567890";
 const next = "12345678901234567889";
 const time = "2026-12-30T00:00:00.123456Z";
@@ -18,18 +18,6 @@ const row = {
   received_at: time,
 };
 const replies = [{ outbound_id: next, status: "sent" }];
-const envelope = (data) => Response.json({ data, request_id: "fixture" });
-function fixture(entry, handler) {
-  const fetchImpl = jest.fn((url, options) => handler(new URL(String(url)), options));
-  const client = entry.createMailClient({
-    baseUrl: "https://mail.test",
-    getAccessToken: () => "fixture",
-    logger: { debug: jest.fn(), warn: jest.fn(), error: jest.fn() },
-    fetchImpl,
-  });
-  return { client, fetchImpl };
-}
-
 for (const [name, entry] of Object.entries({ node, browser })) {
   test(name + " inspects mail and previews without sending", async () => {
     const inspect = { message: row, attachments: [{ name: "file" }], replies };
@@ -123,23 +111,5 @@ for (const [name, entry] of Object.entries({ node, browser })) {
       await expect(method(id)).rejects.toMatchObject({ status: 404, code: "UNAVAILABLE" });
     }
     expect(fetchImpl).toHaveBeenCalledTimes(4);
-  });
-  test(name + " repeats only the original intent after a lost response", async () => {
-    const intent = { replyToMessageId: id, text: "Test", idempotencyKey: "fixture-intent" };
-    const { client, fetchImpl } = fixture(entry, (url, options) => {
-      expect(url.pathname).toBe("/api/send");
-      expect(JSON.parse(options.body)).toEqual(intent);
-      return envelope({ outbound_id: next });
-    });
-    fetchImpl.mockRejectedValueOnce(new Error("lost"));
-    await expect(client.send(intent)).rejects.toThrow("lost");
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
-    expect((await client.send(intent)).data.outbound_id).toBe(next);
-    expect(fetchImpl.mock.calls[0][1].body).toBe(fetchImpl.mock.calls[1][1].body);
-    fetchImpl.mockResolvedValueOnce(Response.json({}, { status: 409 }));
-    await expect(client.send({ ...intent, text: "Changed" })).rejects.toMatchObject({
-      status: 409,
-    });
-    expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
 }

@@ -1,3 +1,6 @@
+import browser from "../../../src/index.browser.mjs";
+import node from "../../../src/index.mjs";
+import { envelope, fixture } from "../../../test-fixtures/mailbox.mjs";
 import { expect, jest, test } from "@jest/globals";
 import MailApiError from "../../../src/mail/api/error.mjs";
 import createApiMethods from "../../../src/mail/api/methods.mjs";
@@ -216,3 +219,29 @@ test("reads the inbox without filters", async () => {
   await createApiMethods({ requestJson }).inbox.list();
   expect(requestJson).toHaveBeenCalledWith("/api/inbox");
 });
+
+for (const [name, entry] of Object.entries({ node, browser })) {
+  test(
+    name + " preserves the retry body and reports a conflict for a changed request",
+    async () => {
+      const id = "12345678901234567890";
+      const next = "12345678901234567889";
+      const intent = { replyToMessageId: id, text: "Test", idempotencyKey: "fixture-intent" };
+      const { client, fetchImpl } = fixture(entry, (url, options) => {
+        expect(url.pathname).toBe("/api/send");
+        expect(JSON.parse(options.body)).toEqual(intent);
+        return envelope({ outbound_id: next });
+      });
+      fetchImpl.mockRejectedValueOnce(new Error("lost"));
+      await expect(client.send(intent)).rejects.toThrow("lost");
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      expect((await client.send(intent)).data.outbound_id).toBe(next);
+      expect(fetchImpl.mock.calls[0][1].body).toBe(fetchImpl.mock.calls[1][1].body);
+      fetchImpl.mockResolvedValueOnce(Response.json({}, { status: 409 }));
+      await expect(client.send({ ...intent, text: "Changed" })).rejects.toMatchObject({
+        status: 409,
+      });
+      expect(fetchImpl).toHaveBeenCalledTimes(3);
+    },
+  );
+}
