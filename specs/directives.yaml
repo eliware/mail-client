@@ -1,4 +1,4 @@
-version: "27.0"
+version: "27.0.10"
 description: Requirements for the shared eliware mail API client library.
 directives:
   - id: E-1051.0
@@ -82,3 +82,28 @@ directives:
       - Do not log tokens, message bodies, attachment contents, event payloads, or full request
         URLs.
       - Do not require logging from browser clients.
+  - id: E-1051.5
+    dos:
+      - "Use the 27.0.10 contracts in eliware/mail-server specs/mailbox.yaml E-1050.31 through
+        E-1050.35."
+      - "Keep existing Node.js and browser exports. Match methods, parameters and result types in
+        TypeScript."
+      - "Map `inspectMessage(id)`, `getReplies(id, options)` and `getWebhookStatus(id)` to the
+        matching GET routes."
+      - "Map `previewReply(id, body)` to the preview POST without submitting mail."
+      - "Pass `origin`, author, envelope, reply address, DMARC, flags, recipients and status
+        without guessing missing values."
+      - "Pass `since`, `includeDeleted`, `beforeId` and `afterId` with existing list options."
+      - "Support retained reads on explicit operator requests. Preserve filters and timestamp
+        precision."
+      - "Keep decimal IDs as strings. Reject numeric IDs on new routes before sending."
+      - "Preserve `text`, reply references and the same idempotency key across retries."
+      - "Expose `reply.updated` alongside creation and deletion events. Keep prior event shapes."
+      - "Test both entry points with current and prior API fixtures. Return explicit errors for
+        unsupported actions."
+      - "Test repeated events, handler failure, reconnect, page boundaries and identifiers above
+        the safe integer limit."
+      - "Verify the packed module with Node.js and browser imports before publication."
+    donts:
+      - "Do not change authentication, add role credentials or silently send a preview."
+      - "Do not retry a different request with the same key or infer success from missing data."
