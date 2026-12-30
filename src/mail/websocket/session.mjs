@@ -11,24 +11,26 @@ function createWebSocketSession({
   onError,
 }) {
   const socket = new WebSocketImpl(url);
-  let listenerSetupFailed = false;
+  let closed = false;
+  function listen(name, handler) {
+    subscribe(socket, name, (...args) => {
+      if (!closed) handler(...args);
+    });
+  }
   try {
-    subscribe(socket, "open", () => {
+    listen("open", () => {
       socket.send(JSON.stringify({ type: "authenticate", token }));
     });
-    subscribe(
-      socket,
-      "message",
-      createMessageHandler({ socket, onAuthenticated, onEvent, onError }),
-    );
-    subscribe(socket, "close", (event) => {
-      if (!listenerSetupFailed) onClose(typeof event === "number" ? event : (event?.code ?? 1006));
+    listen("message", createMessageHandler({ socket, onAuthenticated, onEvent, onError }));
+    listen("close", (event) => {
+      closed = true;
+      onClose(typeof event === "number" ? event : (event?.code ?? 1006));
     });
-    subscribe(socket, "error", (error) =>
+    listen("error", (error) =>
       onError(error instanceof Error ? error : new Error("WebSocket error")),
     );
   } catch (error) {
-    listenerSetupFailed = true;
+    closed = true;
     socket.close(1000, "listener setup failed");
     throw error;
   }

@@ -66,7 +66,7 @@ test("preserves numeric close codes from Node sockets", () => {
   const session = start({ onClose });
   session.socket.emit("close", 1008, Buffer.from("authentication failed"));
   expect(onClose).toHaveBeenCalledWith(1008);
-  session.socket.emit("close", 1006);
+  start({ onClose }).socket.emit("close", 1006);
   expect(onClose).toHaveBeenLastCalledWith(1006);
 });
 
@@ -91,4 +91,21 @@ test("closes the socket when listener registration fails", () => {
   ).toThrow("listener setup failed");
   expect(Socket.current.closed.code).toBe(1000);
   expect(onClose).not.toHaveBeenCalled();
+});
+
+test("ignores late callbacks from a closed socket", () => {
+  const onEvent = jest.fn();
+  const onClose = jest.fn();
+  const onError = jest.fn();
+  const { socket } = start({ onEvent, onClose, onError });
+  socket.emit("message", { data: '{"type":"authenticated"}' });
+  socket.emit("close", 1006);
+  socket.emit("message", { data: '{"event_id":"12345678901234567890"}' });
+  socket.emit("open");
+  socket.emit("error", new Error("late"));
+  socket.emit("close", 1000);
+  expect(onEvent).not.toHaveBeenCalled();
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(onError).not.toHaveBeenCalled();
+  expect(socket.sent).toHaveLength(0);
 });

@@ -16,6 +16,10 @@
 - The specification defines mailbox inspection, reply previews, paging, retry behavior and event handling for Node.js and browsers.
 - The package version advances to 27.0.10. The lockfile updates indirect dependencies.
 
+### Fixed
+
+- The client ignores events from closed WebSockets so that late frames cannot change the replay cursor.
+
 ### Breaking changes
 
 - Compared with 27.0.1, the client omits `messages.verifyMessage()`, `messages.resolveMessage()`, `messages.getReplyStatus()`, `reply()` and `replyMultipart()`.

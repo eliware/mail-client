@@ -233,11 +233,11 @@ test("reports token provider failures", async () => {
   expect(invalidTokenProvider).toHaveBeenCalledTimes(1);
   invalid.close();
 });
-
-test("ignores a late authentication acknowledgement after close", async () => {
+test("ignores a late authentication acknowledgement during asynchronous close", async () => {
   const early = await connect({ closeImmediately: true });
   expect(early.connection.state).toBe("closed");
   const { connection, socket } = await connect();
+  socket.close = jest.fn();
   connection.close();
   socket.emit("message", { data: '{"type":"authenticated"}' });
   expect(connection.state).toBe("closed");
