@@ -221,3 +221,24 @@ For a deliberate follow-up, use a new key with `once` set to false.
 An HTTP 202 response includes `data.outboundId`.
 If the client reports `reply_uncertain`, check the reply status before you retry.
 For a retry, use the same key and content with new attachment files.
+
+## Team mail
+
+Use decimal strings for mail IDs. The client checks `data.capabilities.teamMailV1` before each team request.
+If the server lacks support, the client reports `unsupported_action`.
+Existing reads, lists without the open queue filter, and deletions work without the flag.
+
+- Use `messages.verifyMessage(id)` to read `data.verification`.
+- Use `messages.inspectMessage(id, options)` to read `data.inspect`.
+- Use `messages.getReplyStatus(id)` to check `data.alreadyReplied`.
+- Use `messages.getWebhookStatus(id)` to check webhook attempts.
+- Use `messages.previewReply(id, { from, text })` to check the destination before you send a reply.
+- Use `messages.resolveMessage(id)` to remove a task from the open queue for your role.
+- Pass `{ queue: "open" }` to `inbox.list()` or `messages.list()` to request open tasks.
+
+For more entries, pass the matching value from `data.inspect.cursors` as `attachmentsCursor`, `repliesCursor`, `webhooksCursor`, or `historyCursor`.
+A null request count means that the count is unknown. An unknown status does not prove success.
+
+If you pass `once` or `confirmationToken` to `send()` or `sendMultipart()`, include `replyToMessageId`, `once`, and `idempotencyKey`.
+The client applies the same guards as `reply()` and `replyMultipart()`.
+Only include the token after you confirm the preview destination.

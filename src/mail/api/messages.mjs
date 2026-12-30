@@ -1,6 +1,6 @@
 function itemPath(id, suffix = "") {
-  if (id === undefined || id === null || String(id).length === 0) {
-    throw new TypeError("id must be a non-empty string or number");
+  if (typeof id !== "string" || id.length === 0) {
+    throw new TypeError("id must be a non-empty string");
   }
   return `/api/messages/${encodeURIComponent(String(id))}${suffix}`;
 }
@@ -12,22 +12,31 @@ function decimalMessagePath(id, suffix) {
   return itemPath(id, suffix);
 }
 
-function createMessageMethods({ requestJson, json, withQuery, validateDiscordIds }) {
+function createMessageMethods({
+  requestJson,
+  json,
+  withQuery,
+  validateDiscordIds,
+  teamRequest,
+  list,
+}) {
   return {
-    list: (filters) => requestJson(withQuery("/api/messages", filters)),
+    list: (filters) => list("/api/messages", filters),
     unreadCount: () => requestJson("/api/messages/unread-count"),
     get: (id) => requestJson(itemPath(id)),
     headers: (id) => requestJson(itemPath(id, "/headers")),
     thread: (id) => requestJson(itemPath(id, "/thread")),
     update: (id, changes) => json("PATCH", itemPath(id), changes),
     delete: (id) => json("DELETE", itemPath(id)),
-    verifyMessage: (id) => requestJson(decimalMessagePath(id, "/verify")),
+    verifyMessage: (id) => teamRequest(decimalMessagePath(id, "/verify")),
     inspectMessage: (id, options) =>
-      requestJson(withQuery(decimalMessagePath(id, "/inspect"), options)),
-    getReplyStatus: (id) => requestJson(decimalMessagePath(id, "/reply-status")),
-    getWebhookStatus: (id) => requestJson(decimalMessagePath(id, "/webhook-status")),
-    previewReply: (id, input) => json("POST", decimalMessagePath(id, "/preview"), input),
-    resolveMessage: (id, input) => json("POST", decimalMessagePath(id, "/resolve"), input),
+      teamRequest(withQuery(decimalMessagePath(id, "/inspect"), options)),
+    getReplyStatus: (id) => teamRequest(decimalMessagePath(id, "/reply-status")),
+    getWebhookStatus: (id) => teamRequest(decimalMessagePath(id, "/webhook-status")),
+    previewReply: (id, input) =>
+      teamRequest(decimalMessagePath(id, "/preview"), { method: "POST", body: input }),
+    resolveMessage: (id, input) =>
+      teamRequest(decimalMessagePath(id, "/resolve"), { method: "POST", body: input }),
     saveDiscordLink: (id, link = {}) => {
       const path = itemPath(id, "/discord-links"),
         { discordChannelId, discordMessageId } = link ?? {};

@@ -106,3 +106,22 @@ test("keeps the key after loss and never retries through another route", async (
     [`/api/v1/messages/${id}/reply`, "stable"],
   ]);
 });
+
+test("routes guard fields on both send methods through the versioned endpoint", async () => {
+  const request = jest.fn().mockResolvedValue(status);
+  const api = createReplies(request);
+  expect(() => api.send({ replyToMessageId: 1 })).toThrow(TypeError);
+  expect(() => api.send({ forwardMessageId: 1 })).toThrow(TypeError);
+  expect(() => api.send({ confirmationToken: "test" })).toThrow(TypeError);
+  const incomplete = new FormData();
+  incomplete.set("confirmationToken", "test");
+  expect(() => api.sendMultipart(incomplete)).toThrow(TypeError);
+  await api.send(fields);
+  await api.sendMultipart(form());
+  expect(request.mock.calls.map(([path]) => path)).toEqual([
+    "/api/status",
+    `/api/v1/messages/${id}/reply`,
+    "/api/status",
+    `/api/v1/messages/${id}/reply`,
+  ]);
+});

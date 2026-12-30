@@ -1,3 +1,4 @@
+import requireTeam from "./require-team.mjs";
 import createReplies from "./replies.mjs";
 import createMessageMethods from "./messages.mjs";
 
@@ -16,8 +17,8 @@ function withQuery(path, values = {}) {
 }
 
 function itemPath(collection, id, suffix = "") {
-  if (id === undefined || id === null || String(id).length === 0) {
-    throw new TypeError("id must be a non-empty string or number");
+  if (typeof id !== "string" || id.length === 0) {
+    throw new TypeError("id must be a non-empty string");
   }
   return `/api/${collection}/${encodeURIComponent(String(id))}${suffix}`;
 }
@@ -41,7 +42,14 @@ function validateDiscordIds(channelId, messageId) {
 function createApiMethods({ request, requestJson }) {
   const json = (method, path, body) =>
     requestJson(path, { method, ...(body === undefined ? {} : { body }) });
-  const messages = createMessageMethods({ requestJson, json, withQuery, validateDiscordIds });
+  async function teamRequest(path, options) {
+    await requireTeam(requestJson);
+    return requestJson(path, options);
+  }
+  const list = (path, filters) =>
+    (filters?.queue === "open" ? teamRequest : requestJson)(withQuery(path, filters));
+  const helpers = { requestJson, json, withQuery, validateDiscordIds };
+  const messages = createMessageMethods({ ...helpers, teamRequest, list });
   const sent = {
     list: (filters) => requestJson(withQuery("/api/sent", filters)),
     get: (id) => requestJson(itemPath("sent", id)),
@@ -114,7 +122,7 @@ function createApiMethods({ request, requestJson }) {
       requestBrowserToken: () => json("POST", "/api/auth/token"),
     },
     status: () => requestJson("/api/status"),
-    inbox: { list: (filters) => requestJson(withQuery("/api/inbox", filters)) },
+    inbox: { list: (filters) => list("/api/inbox", filters) },
     messages,
     search: (query) => requestJson(withQuery("/api/search", { q: query })),
     sent,
@@ -124,10 +132,7 @@ function createApiMethods({ request, requestJson }) {
       create: (domain) => json("POST", "/api/domains", { domain }),
       delete: (domain) => json("DELETE", itemPath("domains", domain)),
     },
-    send: (message) => json("POST", "/api/send", message),
     ...createReplies(requestJson),
-    sendMultipart: (formData) =>
-      requestJson("/api/send-multipart", { method: "POST", body: formData }),
     attachments: {
       download: (id) => request(itemPath("attachments", id)),
     },

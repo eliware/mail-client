@@ -1,3 +1,4 @@
+import requireTeam from "./require-team.mjs";
 import MailApiError from "./error.mjs";
 
 const used = new WeakSet();
@@ -10,16 +11,7 @@ function single(form, name) {
 
 function createReplies(requestJson) {
   async function submit(id, body) {
-    const status = await requestJson("/api/status");
-    if (status.data?.capabilities?.teamMailV1 !== true) {
-      throw new MailApiError(501, {
-        error: {
-          code: "unsupported_action",
-          message: "The server does not support guarded replies.",
-        },
-        request_id: status.request_id,
-      });
-    }
+    await requireTeam(requestJson);
     try {
       return await requestJson(`/api/v1/messages/${id}/reply`, { method: "POST", body });
     } catch (error) {
@@ -44,7 +36,19 @@ function createReplies(requestJson) {
       throw new TypeError("replyToMessageId must match id");
   }
 
-  return {
+  const replies = {
+    send(body) {
+      if (body.once !== undefined || body.confirmationToken !== undefined)
+        return replies.reply(body.replyToMessageId, body);
+      if (typeof body.replyToMessageId === "number" || typeof body.forwardMessageId === "number")
+        throw new TypeError("Use a string ID.");
+      return requestJson("/api/send", { method: "POST", body });
+    },
+    sendMultipart(body) {
+      if (body.has("once") || body.has("confirmationToken"))
+        return replies.replyMultipart(single(body, "replyToMessageId"), body);
+      return requestJson("/api/send-multipart", { method: "POST", body });
+    },
     reply(id, fields) {
       const body = { ...fields };
       validate(id, body.idempotencyKey, body.once, body.replyToMessageId);
@@ -72,6 +76,7 @@ function createReplies(requestJson) {
       return submit(id, body);
     },
   };
+  return replies;
 }
 
 export default createReplies;

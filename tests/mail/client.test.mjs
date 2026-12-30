@@ -20,7 +20,10 @@ const reply = {
 };
 function fixture() {
   const fetchImpl = jest.fn(async () =>
-    Response.json({ data: { events: [reply] }, request_id: "fixture" }),
+    Response.json({
+      data: { capabilities: { teamMailV1: true }, events: [reply] },
+      request_id: "fixture",
+    }),
   );
   const client = createMailClient({
     baseUrl: "https://mail.test",
@@ -121,6 +124,7 @@ test.each([
     expect(onEvent).not.toHaveBeenCalled();
     await client[collection].delete(id);
     expect(fetchImpl.mock.calls.map(([url, options]) => [options.method, url.pathname])).toEqual([
+      ["GET", "/api/status"],
       ["POST", `/api/messages/${id}/resolve`],
       ["DELETE", `/api/${collection}/${id}`],
     ]);

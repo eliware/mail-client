@@ -82,6 +82,8 @@ export interface MailSendRequest {
   body?: string;
   html?: string;
   attachments?: unknown[];
+  once?: boolean;
+  confirmationToken?: string;
   idempotencyKey?: string;
   replyToMessageId?: string;
   replyMode?: "reply" | "reply-all" | "forward";
@@ -114,6 +116,37 @@ export interface DiscordMailLookupResult {
   mail_id: string;
 }
 
+export interface InspectionOptions {
+  attachmentsCursor?: string;
+  repliesCursor?: string;
+  webhooksCursor?: string;
+  historyCursor?: string;
+}
+export interface Verification {
+  status: string;
+  [field: string]: unknown;
+}
+export interface ReplyStatus {
+  alreadyReplied: boolean;
+  replies: {
+    outboundId: string;
+    sourceId: string;
+    revision?: number | null;
+    status: string | null;
+    [field: string]: unknown;
+  }[];
+}
+export interface WebhookStatus {
+  webhooks: { requestCount: number | null; state: string; [field: string]: unknown }[];
+}
+export interface Inspection extends ReplyStatus, WebhookStatus {
+  verification: Verification;
+  message: { message_id: string; text: string | null; [field: string]: unknown };
+  cursors: Partial<Record<"attachments" | "replies" | "webhooks" | "history", string>>;
+  attachments: unknown[];
+  history: unknown[];
+}
+
 export interface MailClient {
   request(path: string, options?: RequestInit): Promise<Response>;
   requestJson<T = unknown>(path: string, options?: RequestInit): Promise<T>;
@@ -126,44 +159,52 @@ export interface MailClient {
       }>
     >;
   };
-  status(): Promise<JsonEnvelope<unknown>>;
+  status(): Promise<
+    JsonEnvelope<{ capabilities?: { teamMailV1?: boolean }; [field: string]: unknown }>
+  >;
   inbox: { list(filters?: Query & { queue?: "open" }): Promise<JsonEnvelope<unknown>> };
   messages: {
-    list(filters?: Query): Promise<JsonEnvelope<unknown>>;
-    verifyMessage(id: string): Promise<JsonEnvelope<unknown>>;
+    list(filters?: Query & { queue?: "open" }): Promise<JsonEnvelope<unknown>>;
+    verifyMessage(id: string): Promise<JsonEnvelope<{ verification: Verification }>>;
     inspectMessage(
       id: string,
-      options?: { after?: string; limit?: number },
-    ): Promise<JsonEnvelope<unknown>>;
-    getReplyStatus(id: string): Promise<JsonEnvelope<unknown>>;
-    getWebhookStatus(id: string): Promise<JsonEnvelope<unknown>>;
-    previewReply(id: string, input: Record<string, unknown>): Promise<JsonEnvelope<unknown>>;
-    resolveMessage(id: string, input: Record<string, unknown>): Promise<JsonEnvelope<unknown>>;
+      options?: InspectionOptions,
+    ): Promise<JsonEnvelope<{ inspect: Inspection }>>;
+    getReplyStatus(id: string): Promise<JsonEnvelope<ReplyStatus>>;
+    getWebhookStatus(id: string): Promise<JsonEnvelope<WebhookStatus>>;
+    previewReply(
+      id: string,
+      input: MailSendRequest,
+    ): Promise<JsonEnvelope<{ confirmationToken?: string | null; [field: string]: unknown }>>;
+    resolveMessage(
+      id: string,
+      input?: Record<string, unknown>,
+    ): Promise<JsonEnvelope<{ resolvedAt: string }>>;
     unreadCount(): Promise<JsonEnvelope<unknown>>;
-    get(id: string | number): Promise<JsonEnvelope<unknown>>;
-    headers(id: string | number): Promise<JsonEnvelope<unknown>>;
-    thread(id: string | number): Promise<JsonEnvelope<unknown>>;
-    update(id: string | number, changes: Record<string, unknown>): Promise<JsonEnvelope<unknown>>;
-    delete(id: string | number): Promise<JsonEnvelope<unknown>>;
+    get(id: string): Promise<JsonEnvelope<unknown>>;
+    headers(id: string): Promise<JsonEnvelope<unknown>>;
+    thread(id: string): Promise<JsonEnvelope<unknown>>;
+    update(id: string, changes: Record<string, unknown>): Promise<JsonEnvelope<unknown>>;
+    delete(id: string): Promise<JsonEnvelope<unknown>>;
     saveDiscordLink(
-      id: string | number,
+      id: string,
       link: DiscordLinkSaveInput,
     ): Promise<JsonEnvelope<InboundDiscordLinkSaveResult>>;
   };
   search(query: string): Promise<JsonEnvelope<unknown>>;
   sent: {
     list(filters?: Query): Promise<JsonEnvelope<unknown>>;
-    get(id: string | number): Promise<JsonEnvelope<unknown>>;
-    status(id: string | number): Promise<JsonEnvelope<unknown>>;
-    retry(id: string | number): Promise<JsonEnvelope<unknown>>;
-    cancel(id: string | number): Promise<JsonEnvelope<unknown>>;
-    delete(id: string | number): Promise<JsonEnvelope<unknown>>;
+    get(id: string): Promise<JsonEnvelope<unknown>>;
+    status(id: string): Promise<JsonEnvelope<unknown>>;
+    retry(id: string): Promise<JsonEnvelope<unknown>>;
+    cancel(id: string): Promise<JsonEnvelope<unknown>>;
+    delete(id: string): Promise<JsonEnvelope<unknown>>;
     retryUncertain(
-      id: string | number,
+      id: string,
       options: { deliveryId: string; confirmDuplicateRisk: true },
     ): Promise<JsonEnvelope<unknown>>;
     saveDiscordLink(
-      id: string | number,
+      id: string,
       link: DiscordLinkSaveInput,
     ): Promise<JsonEnvelope<SentDiscordLinkSaveResult>>;
   };
@@ -185,7 +226,7 @@ export interface MailClient {
   ): Promise<JsonEnvelope<{ outboundId: string }>>;
   replyMultipart(id: string, formData: FormData): Promise<JsonEnvelope<{ outboundId: string }>>;
   sendMultipart(formData: FormData): Promise<JsonEnvelope<unknown>>;
-  attachments: { download(id: string | number): Promise<Response> };
+  attachments: { download(id: string): Promise<Response> };
   events: {
     read(options?: {
       teamMailV1?: boolean;

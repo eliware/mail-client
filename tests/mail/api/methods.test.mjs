@@ -135,8 +135,8 @@ test("requires valid identifiers and uncertain retry confirmation", () => {
   const requestJson = jest.fn();
   const api = createApiMethods({ request: jest.fn(), requestJson });
 
-  expect(() => api.messages.get("")).toThrow("id must be a non-empty string or number");
-  expect(() => api.messages.get(null)).toThrow("id must be a non-empty string or number");
+  expect(() => api.messages.get("")).toThrow("id must be a non-empty string");
+  expect(() => api.messages.get(null)).toThrow("id must be a non-empty string");
   expect(() => api.reply(42, { idempotencyKey: "key", once: true })).toThrow(
     "id must be a decimal string",
   );
@@ -175,17 +175,13 @@ test("requires valid identifiers and uncertain retry confirmation", () => {
   expect(() => api.sent.saveDiscordLink("s1", null)).toThrow(
     "discordChannelId must be a valid Discord Snowflake ID",
   );
-  expect(() => api.messages.saveDiscordLink(null, null)).toThrow(
-    "id must be a non-empty string or number",
-  );
+  expect(() => api.messages.saveDiscordLink(null, null)).toThrow("id must be a non-empty string");
   expect(() => api.messages.saveDiscordLink(undefined, undefined)).toThrow(
-    "id must be a non-empty string or number",
+    "id must be a non-empty string",
   );
-  expect(() => api.sent.saveDiscordLink(null, null)).toThrow(
-    "id must be a non-empty string or number",
-  );
+  expect(() => api.sent.saveDiscordLink(null, null)).toThrow("id must be a non-empty string");
   expect(() => api.sent.saveDiscordLink(undefined, undefined)).toThrow(
-    "id must be a non-empty string or number",
+    "id must be a non-empty string",
   );
   expect(() =>
     api.sent.saveDiscordLink("s1", {
