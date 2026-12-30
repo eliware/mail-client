@@ -90,8 +90,8 @@ All methods in this table return the complete JSON envelope, except `attachments
 | `domains.list()`                          | `GET /api/domains`                     | Lists managed domains.                                       |
 | `domains.create(domain)`                  | `POST /api/domains`                    | Adds a managed domain.                                       |
 | `domains.delete(domain)`                  | `DELETE /api/domains/{domain}`         | Removes a managed domain.                                    |
-| `send(message)`                           | `POST /api/send`                       | Queues a JSON send request.                                  |
-| `sendMultipart(formData)`                 | `POST /api/send-multipart`             | Queues a multipart send request.                             |
+| `send(message)`                           | `POST /api/send`                       | Queues ordinary JSON mail.                                   |
+| `sendMultipart(formData)`                 | `POST /api/send-multipart`             | Queues ordinary multipart mail.                              |
 | `attachments.download(id)`                | `GET /api/attachments/{id}`            | Returns attachment bytes and response headers.               |
 | `events.read(options)`                    | `GET /api/events`                      | Reads event records after an optional cursor.                |
 | `events.acknowledge(consumerId, cursor)`  | `POST /api/events/ack`                 | Saves a durable consumer cursor.                             |
@@ -101,6 +101,8 @@ Pass a non-empty ID to methods that read or change one item. The client converts
 Pass `discordChannelId` and `discordMessageId` as decimal Discord Snowflake strings to each `saveDiscordLink()` method. The client rejects zero, non-decimal, and out-of-range IDs before it sends a request. A save method returns `data.message_id` or `data.outbound_id`, plus the Discord links in `data.discord_links`. The `discordLinks.find()` method returns `data.mail_kind` and `data.mail_id`. These methods preserve standard `MailApiError` failures.
 
 ## List filters
+
+For guarded sends, see [Guarded replies](#guarded-replies). Both send methods use the versioned reply route when you supply `once` or `confirmationToken`.
 
 Pass filter objects to `inbox.list()`, `messages.list()`, `sent.list()`, and `events.read()`. The client omits `null` and `undefined` values. It encodes array values as repeated query parameters.
 
@@ -136,16 +138,25 @@ Call `attachments.download(id)` to receive a `Response`. Use `response.body` to 
 
 ## Errors
 
-`MailApiError` extends `Error` and represents a non-success HTTP response. It exposes these properties:
+`MailApiError` extends `Error`. It reports HTTP failures, missing team support and uncertain replies. It exposes these properties:
 
-| Property    | Description                                                       |
-| ----------- | ----------------------------------------------------------------- |
-| `status`    | HTTP response status.                                             |
-| `code`      | API error code or `MAIL_API_ERROR` when no code exists.           |
-| `requestId` | Request ID from the error envelope or `x-request-id` header.      |
-| `payload`   | Parsed JSON, response text, or `null` if the body cannot be read. |
+| Property    | Description                                                  |
+| ----------- | ------------------------------------------------------------ |
+| `status`    | HTTP status or a local status for team requests.             |
+| `code`      | API error code or `MAIL_API_ERROR` when no code exists.      |
+| `requestId` | Request ID from the error envelope or `x-request-id` header. |
+| `payload`   | JSON, response text, a local error object or `null`.         |
 
-The error message uses the API error message when available. Network errors and token-provider errors pass through without conversion to `MailApiError`. Timeouts and caller cancellations use the platform error types.
+The client keeps the server error code and message when available.
+If the status response lacks `teamMailV1: true`, the client reports `unsupported_action` with local status `501`.
+The client stops before the team action.
+
+After the server confirms team support, a guarded reply can fail without a usable response.
+The client reports `reply_uncertain` with local status `0` and keeps the request ID when available.
+This status does not prove that the server received the reply.
+
+The status check and ordinary requests preserve network and token provider errors.
+Timeouts and cancellations on those requests use platform errors.
 
 ## WebSocket event methods
 
@@ -174,6 +185,7 @@ The client stops automatic reconnects when the peer returns any of these codes.
 
 | Option                | Default       | Description                                                                    |
 | --------------------- | ------------- | ------------------------------------------------------------------------------ |
+| `teamMailV1`          | `false`       | Requests optional `reply.updated` notifications.                               |
 | `onEvent(event)`      | Required      | Processes one JSON event. A returned promise delays cursor acknowledgement.    |
 | `onError(error)`      | No operation  | Receives socket, handler, and acknowledgement errors.                          |
 | `onState(change)`     | No operation  | Receives connection lifecycle state changes.                                   |

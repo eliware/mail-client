@@ -146,7 +146,14 @@ The client reconnects after unexpected socket closure or a token-provider failur
 
 The client throws `MailApiError` for every non-success HTTP response. The error exposes `status`, `code`, `requestId`, and `payload`. The request ID comes from the error envelope or the `x-request-id` response header.
 
-The `payload` field contains the parsed JSON error body, plain response text, or `null` when the response body cannot be read. Network errors and token-provider errors pass through from their source. A timeout uses the platform `TimeoutError`. A caller abort uses the platform `AbortError`.
+The `payload` field contains the parsed JSON error body, plain response text, or `null` when the response body cannot be read.
+
+For guarded replies, check the [error code](api.md#errors) before you retry.
+If the client reports `reply_uncertain`, check the reply status.
+If you retry, use the same key and content with new attachment files.
+
+For ordinary requests, the client preserves network and token provider errors.
+A timeout uses the platform `TimeoutError`. A caller abort uses the platform `AbortError`.
 
 Use `onError` for WebSocket, event-handler, and event-acknowledgement failures. Catch those failures in the host application when it needs to show status or retry work.
 
