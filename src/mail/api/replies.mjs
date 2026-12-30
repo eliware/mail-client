@@ -21,7 +21,7 @@ function createReplies(requestJson) {
           code: "reply_uncertain",
           message: "The client could not verify the reply outcome.",
         },
-        request_id: error.requestId,
+        request_id: error?.requestId ?? error?.request_id,
       });
     }
   }

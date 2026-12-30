@@ -125,3 +125,29 @@ test("routes guard fields on both send methods through the versioned endpoint", 
     `/api/v1/messages/${id}/reply`,
   ]);
 });
+
+test("keeps an envelope ID when the transport rejects a reply", async () => {
+  const request = jest
+    .fn()
+    .mockResolvedValueOnce(status)
+    .mockRejectedValueOnce({ request_id: "r2" });
+  await expect(createReplies(request).reply(id, fields)).rejects.toMatchObject({
+    code: "reply_uncertain",
+    requestId: "r2",
+  });
+});
+
+test("keeps ordinary send routes when only a key or source ID is present", async () => {
+  const request = jest.fn();
+  const api = createReplies(request);
+  for (const body of [{ idempotencyKey: "stable" }, { replyToMessageId: id }]) {
+    const data = new FormData();
+    for (const [name, value] of Object.entries(body)) data.set(name, value);
+    await api.send(body);
+    await api.sendMultipart(data);
+    expect(request.mock.calls.splice(0)).toEqual([
+      ["/api/send", { method: "POST", body }],
+      ["/api/send-multipart", { method: "POST", body: data }],
+    ]);
+  }
+});
