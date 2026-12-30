@@ -117,6 +117,25 @@ Use decimal strings for cursor IDs. The mailbox methods reject numeric cursor ID
 The client preserves `origin`, author, envelope sender, reply address, DMARC result, flags and recipients. An unknown source does not prove that the mail came from a local client.
 A server that lacks a route can return a `MailApiError`. The client does not send mail during a preview.
 
+## Compatibility with 27.0.1
+
+The client keeps the published signatures and types. The current server contract does not provide the team operations.
+The client rejects these calls with `MailApiError`, status `501` and code `unsupported_action` before any HTTP request.
+
+- The `reply(id, fields)` and `replyMultipart(id, formData)` methods require guards.
+- The `send()` and `sendMultipart()` methods reject `once` or `confirmationToken`. This includes `once: false` and empty tokens.
+- The `messages.verifyMessage()`, `messages.resolveMessage()` and `messages.getReplyStatus()` methods require team data.
+- The inbox and message lists reject `queue: "open"`. Inspection rejects the four cursor options from 27.0.1.
+
+If the client rejects a guard, stop the operation. Do not remove the guard to retry. No submission occurred.
+
+For inspection, read `data.message`, `data.attachments` and `data.replies`. The client preserves `data.inspect` when the server supplies it.
+If the response lacks that field, access to `data.inspect` raises `unsupported_action`. The client does not infer team history.
+Webhook results preserve `state` and `requestCount`. When missing, those properties expose `status` and `attempts` without changing the JSON output.
+
+The event methods preserve `teamMailV1: true` as a query option across reconnects. This option does not grant access or enable team actions.
+The client passes event payloads through without adding missing revisions.
+
 ## List filters
 
 For message and sent lists, use an inclusive UTC `since` value. For all inbound folders, set `folder: "all"`.

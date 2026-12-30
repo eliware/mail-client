@@ -19,20 +19,19 @@
 ### Fixed
 
 - The client ignores events from closed WebSockets so that late frames cannot change the replay cursor.
+- The client keeps the 27.0.1 methods, TypeScript declarations and event option. JSON parse errors keep available request IDs.
+- The client rejects unsupported reply guards before it requests credentials or sends mail.
 
 ### Breaking changes
 
-- Compared with 27.0.1, the client omits `messages.verifyMessage()`, `messages.resolveMessage()`, `messages.getReplyStatus()`, `reply()` and `replyMultipart()`.
-- The client no longer checks `teamMailV1` or selects guarded routes for `send()` and `sendMultipart()`.
-- The client no longer reports `reply_uncertain`. The client no longer adds the request ID to JSON parse errors.
-- Inspection no longer accepts separate cursors. The client omits the team queue and the event option for team mail.
-- The declarations omit `ReplyUpdatedEvent`, `InspectionOptions`, `Verification` and `ReplyStatus`.
+- The current API does not support team verification, task resolution, team queues, separate inspection cursors or guarded replies.
+- These calls report `unsupported_action`. The client does not convert guarded replies to ordinary messages.
 
 ### Migration
 
-- If your application requires guarded replies or team tasks, keep version 27.0.1.
-- For reply history, use `messages.getReplies(id, options)`. For mailbox details, use `messages.inspectMessage(id)`.
-- Pass decimal IDs as strings. For retries, keep the same request and key.
+- If a guard fails, stop the request. Do not remove the guard to retry.
+- For reply history, use `messages.getReplies(id, options)`. For mailbox details, read `data.message` from `messages.inspectMessage(id)`.
+- Pass decimal IDs as strings. For ordinary retries, keep the same request and key.
 
 ## 27.0.1 — 2026-12-30
 

@@ -4,6 +4,21 @@ import createTransport from "../../src/mail/transport.mjs";
 const logger = { debug: jest.fn(), warn: jest.fn(), error: jest.fn() };
 const goodResponse = () => new Response(JSON.stringify({ data: {}, request_id: "r1" }));
 
+test("keeps the request ID when the response body ends early", async () => {
+  const transport = createTransport({
+    baseUrl: "https://mail.test",
+    getAccessToken: () => "fixture",
+    fetchImpl: jest
+      .fn()
+      .mockResolvedValueOnce(new Response("{", { headers: { "x-request-id": "partial" } }))
+      .mockResolvedValueOnce(new Response("{")),
+  });
+  await expect(transport.requestJson("/api/status")).rejects.toMatchObject({
+    requestId: "partial",
+  });
+  await expect(transport.requestJson("/api/status")).rejects.toMatchObject({ name: "SyntaxError" });
+});
+
 test("validates configuration and request paths", () => {
   const baseUrl = "https://mail.test";
   expect(() => createTransport()).toThrow("baseUrl must be a valid URL");

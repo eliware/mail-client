@@ -11,3 +11,9 @@ test("builds a socket address with either a cursor or durable consumer ID", () =
     "wss://mail.test/ws?consumer_id=discord-prod",
   );
 });
+
+test("preserves the published event option with a replay cursor", () => {
+  expect(socketUrl("https://mail.test", "123", undefined, true)).toBe(
+    "wss://mail.test/ws?after=123&teamMailV1=true",
+  );
+});

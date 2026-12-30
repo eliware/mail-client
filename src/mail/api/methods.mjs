@@ -1,3 +1,4 @@
+import createSubmission from "./submission.mjs";
 import createMailbox from "./mailbox.mjs";
 function withQuery(path, values = {}) {
   const query = new URLSearchParams();
@@ -97,7 +98,7 @@ function createApiMethods({ request, requestJson }) {
     },
   };
   const events = {
-    read: ({ after, consumerId, limit } = {}) => {
+    read: ({ after, consumerId, limit, teamMailV1 } = {}) => {
       if (after != null && consumerId != null) {
         throw new TypeError("after and consumerId cannot be used together");
       }
@@ -106,6 +107,7 @@ function createApiMethods({ request, requestJson }) {
           after,
           consumer_id: consumerId,
           limit,
+          teamMailV1: teamMailV1 === true ? true : undefined,
         }),
       );
     },
@@ -127,7 +129,7 @@ function createApiMethods({ request, requestJson }) {
       requestBrowserToken: () => json("POST", "/api/auth/token"),
     },
     status: () => requestJson("/api/status"),
-    inbox: { list: (filters) => requestJson(withQuery("/api/inbox", filters)) },
+    inbox: mailbox.inbox,
     messages,
     search: (query) => requestJson(withQuery("/api/search", { q: query })),
     sent,
@@ -137,9 +139,7 @@ function createApiMethods({ request, requestJson }) {
       create: (domain) => json("POST", "/api/domains", { domain }),
       delete: (domain) => json("DELETE", itemPath("domains", domain)),
     },
-    send: (message) => json("POST", "/api/send", message),
-    sendMultipart: (formData) =>
-      requestJson("/api/send-multipart", { method: "POST", body: formData }),
+    ...createSubmission({ json, unsupported: mailbox.unsupported }),
     attachments: {
       download: (id) => request(itemPath("attachments", id)),
     },

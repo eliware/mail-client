@@ -113,3 +113,40 @@ for (const [name, entry] of Object.entries({ node, browser })) {
     expect(fetchImpl).toHaveBeenCalledTimes(4);
   });
 }
+
+for (const [name, entry] of Object.entries({ node, browser })) {
+  test(name + " rejects unavailable team operations without issuing requests", async () => {
+    const { client, fetchImpl } = fixture(entry, () => envelope({}));
+    const api = client.messages;
+    const error = { code: "unsupported_action", status: 501 };
+    for (const method of [api.verifyMessage, api.resolveMessage, api.getReplyStatus]) {
+      expect(() => method(42)).toThrow(TypeError);
+      await expect(method(id)).rejects.toMatchObject(error);
+    }
+    for (const group of [client.inbox, api])
+      await expect(group.list({ queue: "open" })).rejects.toMatchObject(error);
+    await expect(api.inspectMessage(id, { historyCursor: "fixture" })).rejects.toMatchObject(error);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+}
+
+test("keeps published inspection and webhook fields without inventing team history", async () => {
+  const { client, fetchImpl } = fixture(browser, () => envelope({}));
+  const inspect = { history: [], message: row };
+  const legacy = { state: "sent", requestCount: null };
+  const current = { status: "retrying", attempts: 2 };
+  fetchImpl
+    .mockResolvedValueOnce(envelope({ inspect }))
+    .mockResolvedValueOnce(envelope({ message: row, replies: [], attachments: [] }))
+    .mockResolvedValueOnce(envelope({ webhooks: [legacy, current] }));
+  expect((await client.messages.inspectMessage(id, {})).data.inspect).toEqual(inspect);
+  const result = await client.messages.inspectMessage(id, { historyCursor: undefined });
+  expect(() => result.data.inspect).toThrow(
+    expect.objectContaining({ code: "unsupported_action", requestId: "fixture" }),
+  );
+  const { data } = await client.messages.getWebhookStatus(id);
+  expect(data.webhooks[0]).toEqual(legacy);
+  expect(data.webhooks[1].requestCount).toBe(2);
+  expect(data.webhooks[1].state).toBe("retrying");
+  expect(JSON.stringify(data.webhooks)).toBe(JSON.stringify([legacy, current]));
+});

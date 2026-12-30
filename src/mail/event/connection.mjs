@@ -13,6 +13,7 @@ export default function createEventConnection({
   acknowledgeEvent,
   WebSocketImpl = globalThis.WebSocket,
   after,
+  teamMailV1,
   consumerId,
   onEvent,
   onError = () => {},
@@ -46,9 +47,7 @@ export default function createEventConnection({
   const tokenRequest = createTokenRequest(getAccessToken);
   const processEvent = createEventProcessor({
     getCursor: () => cursor,
-    setCursor: (value) => {
-      cursor = value;
-    },
+    setCursor: (value) => (cursor = value),
     consumerId,
     acknowledgeEvent,
     onEvent,
@@ -79,7 +78,7 @@ export default function createEventConnection({
     }
     try {
       socket = createWebSocketSession({
-        url: socketUrl(baseUrl, consumerId === undefined ? cursor : null, consumerId),
+        url: socketUrl(baseUrl, cursor, consumerId, teamMailV1),
         token,
         WebSocketImpl,
         onAuthenticated: () => {

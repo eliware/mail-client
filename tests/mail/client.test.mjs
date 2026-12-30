@@ -27,7 +27,12 @@ test("replays reply and deletion notices after reconnect and handler failure", a
   jest.useFakeTimers();
   const payload = { message_id: "12345678901234567890", outbound_id: "12345678901234567891" };
   const onEvent = jest.fn();
-  const { connection, socket } = await connect({ onEvent, autoReconnect: true, retryDelayMs: 10 });
+  const { connection, socket } = await connect({
+    onEvent,
+    teamMailV1: true,
+    autoReconnect: true,
+    retryDelayMs: 10,
+  });
   function authenticate(target) {
     target.emit("open");
     target.emit("message", { data: '{"type":"authenticated"}' });
@@ -42,7 +47,7 @@ test("replays reply and deletion notices after reconnect and handler failure", a
   socket.close(1006);
   await jest.advanceTimersByTimeAsync(10);
   const second = FakeSocket.instances.at(-1);
-  expect(second.url).toContain("after=11");
+  expect(second.url).toContain("after=11&teamMailV1=true");
   authenticate(second);
   await deliver(second, "message.created", "11");
   onEvent.mockRejectedValueOnce(new Error("fixture"));

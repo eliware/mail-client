@@ -245,3 +245,9 @@ for (const [name, entry] of Object.entries({ node, browser })) {
     },
   );
 }
+
+test("keeps the published event query option", async () => {
+  const requestJson = jest.fn();
+  await createApiMethods({ requestJson }).events.read({ teamMailV1: true });
+  expect(requestJson).toHaveBeenCalledWith("/api/events?teamMailV1=true");
+});

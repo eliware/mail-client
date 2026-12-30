@@ -34,7 +34,13 @@ export interface MailEvent {
   payload: unknown;
 }
 
+export interface ReplyUpdatedEvent extends MailEvent {
+  event_type: "reply.updated";
+  payload: { message_id: string; revision: number };
+}
+
 export interface EventConnectionOptions {
+  teamMailV1?: boolean;
   after?: string;
   consumerId?: string;
   onEvent(event: MailEvent): void | Promise<void>;
@@ -77,6 +83,8 @@ export interface MailSendRequest {
   html?: string;
   attachments?: unknown[];
   idempotencyKey?: string;
+  once?: boolean;
+  confirmationToken?: string;
   replyToMessageId?: string;
   replyMode?: "reply" | "reply-all" | "forward";
   forwardMessageId?: string;
@@ -135,18 +143,54 @@ export interface MailRow {
 export interface ReplyHistory {
   replies: MailRow[];
 }
-export interface Inspection extends ReplyHistory {
+export interface MailboxInspection extends ReplyHistory {
+  readonly inspect: Inspection;
   message: MailRow;
   attachments: Record<string, unknown>[];
 }
 export interface ReplyPreview extends MailRow {
+  confirmationToken?: string | null;
   subject: string;
   warnings: string[];
 }
+export interface InspectionOptions {
+  attachmentsCursor?: string;
+  repliesCursor?: string;
+  webhooksCursor?: string;
+  historyCursor?: string;
+}
+export interface Verification {
+  status: string;
+  flags: string[];
+  [field: string]: unknown;
+}
+export interface ReplyStatus {
+  alreadyReplied: boolean;
+  replies: {
+    outboundId: string;
+    sourceId: string;
+    revision?: number | null;
+    status: string | null;
+    [field: string]: unknown;
+  }[];
+}
 export interface WebhookStatus {
+  webhooks: { requestCount: number | null; state: string; [field: string]: unknown }[];
+}
+export interface Inspection extends ReplyStatus, WebhookStatus {
+  verification: Verification;
+  message: { message_id: string; text: string | null; [field: string]: unknown };
+  cursors: Partial<Record<"attachments" | "replies" | "webhooks" | "history", string>>;
+  attachments: unknown[];
+  history: unknown[];
+}
+
+export interface MailboxWebhookStatus {
   webhooks: {
     status: "pending" | "retrying" | "sent" | "failed";
     attempts: number;
+    state: string;
+    requestCount: number | null;
     [field: string]: unknown;
   }[];
 }
@@ -163,15 +207,26 @@ export interface MailClient {
       }>
     >;
   };
-  status(): Promise<JsonEnvelope<unknown>>;
+  status(): Promise<
+    JsonEnvelope<{ capabilities?: { teamMailV1?: boolean }; [field: string]: unknown }>
+  >;
   inbox: { list(filters?: Query): Promise<JsonEnvelope<unknown>> };
   messages: {
-    inspectMessage(id: string): Promise<JsonEnvelope<Inspection>>;
+    verifyMessage(id: string): Promise<JsonEnvelope<{ verification: Verification }>>;
+    getReplyStatus(id: string): Promise<JsonEnvelope<ReplyStatus>>;
+    resolveMessage(
+      id: string,
+      input?: Record<string, unknown>,
+    ): Promise<JsonEnvelope<{ resolvedAt: string }>>;
+    inspectMessage(
+      id: string,
+      options?: InspectionOptions,
+    ): Promise<JsonEnvelope<MailboxInspection>>;
     getReplies(
       id: string,
       options?: Pick<MailPage, "before" | "beforeId" | "after" | "afterId"> & { limit?: number },
     ): Promise<JsonEnvelope<ReplyHistory>>;
-    getWebhookStatus(id: string): Promise<JsonEnvelope<WebhookStatus>>;
+    getWebhookStatus(id: string): Promise<JsonEnvelope<MailboxWebhookStatus>>;
     previewReply(id: string, body?: MailSendRequest): Promise<JsonEnvelope<ReplyPreview>>;
     list(
       filters?: MailPage,
@@ -228,14 +283,20 @@ export interface MailClient {
     delete(domain: string): Promise<JsonEnvelope<unknown>>;
   };
   send(message: MailSendRequest): Promise<JsonEnvelope<unknown>>;
+  reply(
+    id: string,
+    fields: MailSendRequest & { confirmationToken?: string; idempotencyKey: string; once: boolean },
+  ): Promise<JsonEnvelope<{ outboundId: string }>>;
+  replyMultipart(id: string, formData: FormData): Promise<JsonEnvelope<{ outboundId: string }>>;
   sendMultipart(formData: FormData): Promise<JsonEnvelope<unknown>>;
   attachments: { download(id: string | number): Promise<Response> };
   events: {
     read(options?: {
+      teamMailV1?: boolean;
       after?: string;
       consumerId?: string;
       limit?: number;
-    }): Promise<JsonEnvelope<unknown>>;
+    }): Promise<JsonEnvelope<{ events: MailEvent[]; [field: string]: unknown }>>;
     acknowledge(consumerId: string, cursor: string): Promise<JsonEnvelope<unknown>>;
   };
   connectEvents(options: EventConnectionOptions): EventConnection;
