@@ -4,34 +4,38 @@
 
 ### Added
 
-- Inspect messages, read reply history and check webhook status with the new message methods.
-- Preview reply recipients without sending mail.
-- Request retained mail with operator access. The client checks that the server confirms access.
-- Use typed filters for paging with tied timestamps and the `text` field for plain mail.
-- The tests cover missing responses, repeated events and replay of `reply.updated` and deletion notices.
+- Use `messages.getReplies(id, options)` to read reply history without sending mail.
+- Use `since` and paired timestamps and IDs to page through mail with equal timestamps.
+- Operators can request retained messages and sent mail. The client checks that the server confirms access.
+- TypeScript describes mailbox results, paging options and plain mail with `text`.
 
 ### Changed
 
-- This development cycle starts from 27.0.0. The separate 27.0.1 release retains its own history.
-- The specification defines mailbox inspection, reply previews, paging, retry behavior and event handling for Node.js and browsers.
-- The package version advances to 27.0.10. The lockfile updates indirect dependencies.
+- This version starts from 27.0.0 and keeps the 40 public methods from 27.0.1. Some team operations fail locally.
+- Inspection, webhook status and reply previews use mailbox routes without a `teamMailV1` check.
+- The client copies ordinary JSON and multipart requests before it requests a token.
+- The guides describe local errors and retry limits. The local smoke example checks a reply preview.
+- The tests cover tied timestamps, guard failures, repeated events and replay after a handler fails.
+- The lockfile updates `electron-to-chromium` from 1.5.515 to 1.5.516.
 
 ### Fixed
 
-- The client ignores events from closed WebSockets so that late frames cannot change the replay cursor.
-- The client keeps the 27.0.1 methods, TypeScript declarations and event option. JSON parse errors keep available request IDs.
-- The client rejects unsupported reply guards before it requests credentials or sends mail.
+- The client ignores callbacks from closed WebSockets so that late events cannot change the replay cursor.
 
 ### Breaking changes
 
-- The current API does not support team verification, task resolution, team queues, separate inspection cursors or guarded replies.
-- These calls report `unsupported_action`. The client does not convert guarded replies to ordinary messages.
+- Unlike 27.0.1, `reply()` and `replyMultipart()` reject all calls. The client does not send guarded replies.
+- The same limit applies to `send()` and `sendMultipart()` with `once` or `confirmationToken`. This includes `once: false`.
+- The client reports `MailApiError` with status 501 and code `unsupported_action` before any token request or HTTP call.
+- Team verification, task resolution, team reply status, open queues and separate inspection cursors also report `unsupported_action`.
 
 ### Migration
 
-- If a guard fails, stop the request. Do not remove the guard to retry.
-- For reply history, use `messages.getReplies(id, options)`. For mailbox details, read `data.message` from `messages.inspectMessage(id)`.
-- Pass decimal IDs as strings. For ordinary retries, keep the same request and key.
+- If the client rejects a guard, stop the operation. Do not remove the guard to retry.
+- For inspection, read `data.message`, `data.attachments` and `data.replies`. If the server omits `data.inspect`, that property raises `unsupported_action`.
+- For webhook jobs, read `status` and `attempts`. The client also supports `state` and `requestCount`.
+- Pass decimal IDs as strings. Keep the exact timestamp for each cursor.
+- Before you retry an ordinary send, read the [retry limits](docs/api.md#send-data).
 
 ## 27.0.1 — 2026-12-30
 

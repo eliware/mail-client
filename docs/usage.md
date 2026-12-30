@@ -100,7 +100,22 @@ Use `sendMultipart(formData)` to send attachments as multipart data. Build a nat
 
 Use `attachments.download(id)` to receive an attachment as a native `Response`. Read the body as a stream or bytes. Use response headers for the file name, media type, length, checksum, and request ID when the server provides them.
 
-Use `request(path, options)` for a different route or a response that is not JSON. Use `requestJson(path, options)` for an unmodified JSON response. The client does not retry requests. Add an idempotency key to send data when the application requires safe retries.
+Use `request(path, options)` for a different route or a response that is not JSON. Use `requestJson(path, options)` for an unmodified JSON response. The client does not retry requests. Before the first send, read the [retry limits](api.md#send-data).
+
+## Inspect a message and preview a reply
+
+Use the decimal string ID from a message list. The preview checks recipients without sending mail.
+
+```js
+const id = "12345678901234567890";
+const { data } = await mail.messages.inspectMessage(id);
+const history = await mail.messages.getReplies(id, { limit: 10 });
+const preview = await mail.messages.previewReply(id);
+```
+
+Read `data.message` for the source and `history.data.replies` for prior submissions.
+Check `preview.data.to`, `preview.data.cc` and `preview.data.warnings` before you reply.
+A preview does not reserve a destination or prevent duplicate replies.
 
 ## Receive mail events
 

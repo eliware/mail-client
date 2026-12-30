@@ -119,7 +119,9 @@ A server that lacks a route can return a `MailApiError`. The client does not sen
 
 ## Compatibility with 27.0.1
 
-The client keeps the published signatures and types. The current server contract does not provide the team operations.
+Version 27.0.10 starts from 27.0.0 and keeps the public methods and types from 27.0.1.
+The client calls the inspection, preview and webhook routes directly. A preview does not send mail or authorize a guarded reply.
+The current server contract does not provide the team operations.
 The client rejects these calls with `MailApiError`, status `501` and code `unsupported_action` before any HTTP request.
 
 - The `reply(id, fields)` and `replyMultipart(id, formData)` methods require guards.
@@ -160,8 +162,20 @@ Pass a JSON object to `send()`. Common fields include `from`, `to`, `cc`, `bcc`,
 
 Use `replyMode` values `reply`, `reply-all`, or `forward` with the matching source-message field. mail-server decides which send actions the caller may use and which sender addresses it accepts.
 
-Keep the same text, recipients, files and reply references for each retry. For a different intent, use a new key.
-The library does not retry any request. Include a stable idempotency key when the application retries a send after an uncertain network result. `sent.retryUncertain()` also requires `{ deliveryId, confirmDuplicateRisk: true }`.
+The library does not retry HTTP requests. After a timeout, the result can remain unknown.
+An idempotency key identifies one submission so that the server can recognize a repeated request.
+
+- Before the first ordinary send, set `idempotencyKey` to a unique string.
+- If the first request had no key, check the server result before you send again.
+- If you retry a keyed request, use the same key, recipients, text, files and reply references.
+- If the server returns HTTP 409 for a changed request, stop the retry.
+- For a deliberate new message, use a new key.
+
+The client copies JSON and multipart data before token retrieval. Later edits do not change the pending request.
+
+The `sent.retryUncertain(id, options)` method asks the server to send an existing message again. The recipient might receive a duplicate.
+Use this method only after you accept that risk. Supply a nonempty `deliveryId` string and `confirmDuplicateRisk: true`.
+Do not use this method to retry a rejected guard.
 
 For file uploads, create a native `FormData` object and call `sendMultipart(formData)`. Append fields accepted by the mail-server multipart route. Do not set the multipart content type manually.
 
