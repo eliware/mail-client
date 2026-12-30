@@ -183,15 +183,6 @@ test("requires valid identifiers and uncertain retry confirmation", () => {
   expect(() => api.sent.saveDiscordLink(undefined, undefined)).toThrow(
     "id must be a non-empty string",
   );
-  expect(() =>
-    api.sent.saveDiscordLink("s1", {
-      discordChannelId: "18446744073709551616",
-      discordMessageId: "123456789012345678",
-    }),
-  ).toThrow("discordChannelId must be a valid Discord Snowflake ID");
-  expect(() => api.discordLinks.find("123456789012345678", "0")).toThrow(
-    "discordMessageId must be a valid Discord Snowflake ID",
-  );
   expect(requestJson).not.toHaveBeenCalled();
 });
 

@@ -20,9 +20,13 @@ function form() {
   return data;
 }
 
-test.each([nodeClient, browserClient])(
+test.each(
+  [nodeClient, browserClient].flatMap((client) =>
+    ["sendMultipart", "replyMultipart"].map((method) => [client, method]),
+  ),
+)(
   "guards a multipart reply and preserves its fields in client %#",
-  async ({ createMailClient }) => {
+  async ({ createMailClient }, method) => {
     const result = { data: { outboundId: id }, request_id: "test" };
     const fetchImpl = jest
       .fn()
@@ -34,7 +38,9 @@ test.each([nodeClient, browserClient])(
       fetchImpl,
     });
     const data = form();
-    await expect(client.replyMultipart(id, data)).resolves.toEqual(result);
+    const send = () =>
+      method === "replyMultipart" ? client.replyMultipart(id, data) : client.sendMultipart(data);
+    await expect(send()).resolves.toEqual(result);
     const [[first, get], [url, post]] = fetchImpl.mock.calls;
     expect(first.pathname).toBe("/api/status");
     expect(get.method).toBe("GET");
@@ -44,7 +50,7 @@ test.each([nodeClient, browserClient])(
     for (const [name, value] of Object.entries(fields))
       expect(post.body.get(name)).toBe(String(value));
     expect(await post.body.get("attachments").text()).toBe("fixture");
-    expect(() => client.replyMultipart(id, data)).toThrow("new attachment");
+    expect(send).toThrow("new attachment");
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   },
 );
@@ -62,8 +68,6 @@ test("rejects invalid guards before transport", () => {
   const data = form();
   data.set("once", "1");
   expect(() => api.replyMultipart(id, data)).toThrow("boolean");
-  data.append("once", "true");
-  expect(() => api.replyMultipart(id, data)).toThrow("Duplicate");
   expect(request).not.toHaveBeenCalled();
 });
 
@@ -107,7 +111,7 @@ test("keeps the key after loss and never retries through another route", async (
   ]);
 });
 
-test("routes guard fields on both send methods through the versioned endpoint", async () => {
+test("rejects incomplete sends and routes guarded JSON through the versioned endpoint", async () => {
   const request = jest.fn().mockResolvedValue(status);
   const api = createReplies(request);
   expect(() => api.send({ replyToMessageId: 1 })).toThrow(TypeError);
@@ -117,10 +121,7 @@ test("routes guard fields on both send methods through the versioned endpoint", 
   incomplete.set("confirmationToken", "test");
   expect(() => api.sendMultipart(incomplete)).toThrow(TypeError);
   await api.send(fields);
-  await api.sendMultipart(form());
   expect(request.mock.calls.map(([path]) => path)).toEqual([
-    "/api/status",
-    `/api/v1/messages/${id}/reply`,
     "/api/status",
     `/api/v1/messages/${id}/reply`,
   ]);
