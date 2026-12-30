@@ -10,6 +10,14 @@ For browser requests, request a new short-lived token through the signed-in host
 
 Read the `MailApiError` status, code, and request ID. Use the request ID to find the matching mail-server log record.
 
+## A guarded reply fails
+
+If a guarded call returns `unsupported_action` before submission, stop the operation. Do not retry through an ordinary send.
+Read the [compatibility limits](api.md#compatibility-with-2701) for the affected methods.
+
+If an ordinary send times out, the server might have accepted the message.
+Before you retry, check the [send requirements](api.md#send-data). Keep the same request and idempotency key.
+
 ## Browser requests fail
 
 Check that mail-server allows the exact browser site address. Include the scheme and port from the browser address.

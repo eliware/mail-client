@@ -125,9 +125,10 @@ The client rejects these calls with `MailApiError`, status `501` and code `unsup
 - The `reply(id, fields)` and `replyMultipart(id, formData)` methods require guards.
 - The `send()` and `sendMultipart()` methods reject `once` or `confirmationToken`. This includes `once: false` and empty tokens.
 - The `messages.verifyMessage()`, `messages.resolveMessage()` and `messages.getReplyStatus()` methods require team data.
-- The inbox and message lists reject `queue: "open"`. Inspection rejects the four cursor options from 27.0.1.
+- The inbox and message lists reject `queue: "open"`. Inspection rejects `attachmentsCursor`, `repliesCursor`, `webhooksCursor` and `historyCursor`.
 
-If the client rejects a guard, stop the operation. Do not remove the guard to retry. No submission occurred.
+If the client rejects a guard, stop the operation. Do not remove the guard to retry.
+The client rejects these guards before it requests a token. The server receives no submission.
 
 For inspection, read `data.message`, `data.attachments` and `data.replies`. The client preserves `data.inspect` when the server supplies it.
 If the response lacks that field, access to `data.inspect` raises `unsupported_action`. The client does not infer team history.
@@ -170,14 +171,20 @@ Call `attachments.download(id)` to receive a `Response`. Use `response.body` to 
 
 ## Errors
 
-`MailApiError` extends `Error` and represents a non-success HTTP response. It exposes these properties:
+`MailApiError` extends `Error`. The client uses it for HTTP errors and unsupported operations.
+When the client rejects a guard locally, it supplies the status and error details without an HTTP response.
 
-| Property    | Description                                                       |
-| ----------- | ----------------------------------------------------------------- |
-| `status`    | HTTP response status.                                             |
-| `code`      | API error code or `MAIL_API_ERROR` when no code exists.           |
-| `requestId` | Request ID from the error envelope or `x-request-id` header.      |
-| `payload`   | Parsed JSON, response text, or `null` if the body cannot be read. |
+The error exposes these properties.
+
+| Property    | Description                                                         |
+| ----------- | ------------------------------------------------------------------- |
+| `status`    | HTTP status or 501 for an unsupported operation.                    |
+| `code`      | API error code or `MAIL_API_ERROR` when no code exists.             |
+| `requestId` | Request ID from the envelope or header, or `null` when unavailable. |
+| `payload`   | Local error details, response JSON, text or `null`.                 |
+
+For HTTP errors, the client reads `request_id` from the envelope or `x-request-id` from the headers.
+If a 2xx response contains invalid JSON, the client adds the header ID to the parse error when possible.
 
 The error message uses the API error message when available. Network errors and token-provider errors pass through without conversion to `MailApiError`. Timeouts and caller cancellations use the platform error types.
 

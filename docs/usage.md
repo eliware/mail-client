@@ -93,6 +93,9 @@ const sent = await mail.send({
 
 Read `message.data` for message data. Keep `request_id` to match a client failure to a server log.
 
+Before you migrate from 27.0.1, read [compatibility limits](api.md#compatibility-with-2701).
+If the client rejects a guarded reply, stop the operation. Do not remove `once` or `confirmationToken` to retry.
+
 Use `sendMultipart(formData)` to send attachments as multipart data. Build a native `FormData` object and append the same fields that mail-server accepts. Let Fetch set the multipart content type and boundary.
 
 Use `attachments.download(id)` to receive an attachment as a native `Response`. Read the body as a stream or bytes. Use response headers for the file name, media type, length, checksum, and request ID when the server provides them.
@@ -146,7 +149,10 @@ The client reconnects after unexpected socket closure or a token-provider failur
 
 The client throws `MailApiError` for every non-success HTTP response. The error exposes `status`, `code`, `requestId`, and `payload`. The request ID comes from the error envelope or the `x-request-id` response header.
 
-The `payload` field contains the parsed JSON error body, plain response text, or `null` when the response body cannot be read. Network errors and token-provider errors pass through from their source. A timeout uses the platform `TimeoutError`. A caller abort uses the platform `AbortError`.
+When the client rejects a guard locally, it sets `status` to 501 and `code` to `unsupported_action`.
+The `payload` contains local error details and `requestId` is `null`. No HTTP request occurred.
+
+For HTTP errors, the `payload` field contains the parsed JSON error body, plain response text, or `null` when the response body cannot be read. Network errors and token-provider errors pass through from their source. A timeout uses the platform `TimeoutError`. A caller abort uses the platform `AbortError`.
 
 Use `onError` for WebSocket, event-handler, and event-acknowledgement failures. Catch those failures in the host application when it needs to show status or retry work.
 
